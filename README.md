@@ -1,0 +1,32 @@
+# Leviathan Vale 2.5D
+
+A valley beside an ocean that stands on its edge. Stop time, cut what is in the way, and wait for the two lights to meet.
+
+An HD-2D / 2.5D game for the browser: pixel figures and pixel ground in real light, with giants, a blade, held time and music that decides how far a stroke goes. Plain JavaScript modules and [three.js](https://threejs.org) 0.180, no build step.
+
+## Play it locally
+
+The modules need a web server, opening the file directly does not work:
+
+```
+python3 -m http.server 8000
+```
+
+Then open http://localhost:8000. It needs WebGL 2. The keys are listed in the menu (Esc). `P` shows the frame rate.
+
+## What is where
+
+| | |
+|---|---|
+| `js/main.js` | loading, one frame, the story |
+| `js/land.js`, `terrain.js`, `flora.js`, `solids.js` | the shape of the land, how it is drawn, plants, everything that can be cut |
+| `js/render.js` | the picture: light, shadows, water, blur, glow |
+| `js/hero.js`, `blade.js`, `chaos.js`, `held.js` | how he moves, cuts, takes too much, stops time |
+| `js/eye.js` | the camera |
+| `js/giants.js`, `life.js`, `sea.js`, `nest.js`, `duel.js`, `worlds.js` | who lives there |
+| `js/secrets.js` | do not look |
+| `js/audio.js` | all sound is made while it plays, except one recorded blade |
+
+## Thanks
+
+Giants, places, words and sound come from the first Leviathan Vale. Sword sound: "Sword slash and swing" by DavidDumaisAudio, from Pixabay. The light on the sea bed goes back to "Atoll: Outer reef" by Gianfranco Barone and "Abyssal Garden" by Maksymilian Dendura (MIT, see `licenses/`). Lighter versions of the giants were made with [meshoptimizer](https://github.com/zeux/meshoptimizer).
