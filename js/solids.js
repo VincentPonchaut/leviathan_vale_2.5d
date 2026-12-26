@@ -1,11 +1,12 @@
 // Everything made of stone, wood or gold is a handful of convex pieces. That is what lets one plane cut it: each piece
 // comes apart in two, closed again where the blade went through.
 import * as THREE from 'three';
-import { G, V, clamp, lerp, ss, rng, TAU, vn } from './core.js';
+import { G, V, clamp, lerp, ss, rng, TAU, vn, NOW } from './core.js';
 import { X0, Z0, H } from './land.js';
 import { mat } from './render.js';
 import { LAYER as L } from './terrain.js';
 import { GRASSC } from './terrain.js';
+import { Flock, weld } from './flock.js';
 
 // ---- pieces. A corner is [x, y, z, u, v, nx, ny, nz]; a face is { p: corners, m: tile }; a piece is { F: faces }
 const nrm = a => { const l = Math.hypot(a[0], a[1], a[2]) || 1; return [a[0] / l, a[1] / l, a[2] / l]; };
@@ -31,18 +32,35 @@ const VERT = /* glsl */`in vec3 position; in vec4 aN; in vec2 aU; in vec4 aM; ou
 #ifdef PIECE
 out vec3 vR;
 #endif
-void main(){ vec4 w=modelMatrix*vec4(position,1.); vP=w.xyz; vN=mat3(modelMatrix)*aN.xyz; vU=aU; vL=floor(aM.x*255.+.5); vM=aM.yzw; 
+#ifdef RUB
+in float aI; uniform highp sampler2D tPc; flat out vec3 vHG; vec3 rq(vec4 q,vec3 v){ return v+2.*cross(q.xyz,cross(q.xyz,v)+q.w*v); }
+#endif
+void main(){
+#ifdef RUB
+int sl=int(aI+.5); vec4 q0=texelFetch(tPc,ivec2(0,sl),0),q1=texelFetch(tPc,ivec2(1,sl),0); vec4 w=vec4(rq(q0,position)+q1.xyz,1.); vHG=vec3(q1.w,texelFetch(tPc,ivec2(3,sl),0).xy); vN=rq(q0,aN.xyz); vP=w.xyz;
+#else
+vec4 w=modelMatrix*vec4(position,1.); vP=w.xyz; vN=mat3(modelMatrix)*aN.xyz;
+#endif
+ vU=aU; vL=floor(aM.x*255.+.5); vM=aM.yzw; 
 #ifdef PIECE
 vR=position;
 #endif
 gl_Position=projectionMatrix*viewMatrix*w; }`;
 const FRAG = GRASSC + /* glsl */`in vec3 vP; in vec3 vN; in vec2 vU; flat in float vL; in vec3 vM; // shade, moss, glow
 #ifdef PIECE
-in vec3 vR; uniform vec4 uHot,uGo; // heat of the cut; x: how far it has gone
+in vec3 vR; // heat of the cut; x: how far it has gone
+#ifdef RUB
+flat in vec3 vHG;
+#define uHot vHG
+#define GONE vHG.y
+#else
+uniform vec4 uHot,uGo;
+#define GONE uGo.x
+#endif
 #endif
 void main(){ see(vP,1.);
 #ifdef PIECE
- if(uGo.x>0.&&h21(floor(vR.xy*9.)+floor(vR.z*9.)*7.)<uGo.x)discard;
+ if(GONE>0.&&h21(floor(vR.xy*9.)+floor(vR.z*9.)*7.)<GONE)discard;
 #endif
 #ifdef DEPTH
  o0=vec4(1.);
@@ -59,6 +77,8 @@ void main(){ see(vP,1.);
 #endif
 }`;
 export const solidMat = mat({ vert: VERT, frag: FRAG });
+export const rubMat = tPc => mat({ vert: VERT, frag: FRAG, defines: { PIECE: 1, RUB: 1 }, uniforms: { tPc } });
+const wallMat = mat({ vert: VERT, frag: FRAG });
 export const pieceMat = u => mat({ vert: VERT, frag: FRAG, defines: { PIECE: 1 }, uniforms: u });
 export function meshOf(parts, { ao = null, moss = 0, off = [0, 0, 0] } = {}) { let nv = 0, ni = 0; for (const p of parts) for (const f of p.F) { nv += f.p.length; ni += (f.p.length - 2) * 3; } const P = new Float32Array(nv * 3), N = new Int8Array(nv * 4), U = new Float32Array(nv * 2), M = new Uint8Array(nv * 4), I = nv < 65536 ? new Uint16Array(ni) : new Uint32Array(ni); let v = 0, q = 0; for (const p of parts) for (const f of p.F) { const o = v; for (const c of f.p) { P[v * 3] = c[0] - off[0]; P[v * 3 + 1] = c[1] - off[1]; P[v * 3 + 2] = c[2] - off[2]; for (let k = 0; k < 3; k++) N[v * 4 + k] = c[5 + k] * 127; U[v * 2] = c[3]; U[v * 2 + 1] = c[4]; M[v * 4] = f.m; M[v * 4 + 1] = clamp(ao ? ao(c, f) : 1) * 255; M[v * 4 + 2] = (f.g ? 0 : (p.moss ?? moss)) * 255; M[v * 4 + 3] = f.g ? 255 : 0; v++; } for (let i = 1; i < f.p.length - 1; i++) { I[q++] = o; I[q++] = o + i; I[q++] = o + i + 1; } } return { P, N, U, M, I, nv, ni }; }
 export const geoOf = d => { const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(d.P, 3)); g.setAttribute('aN', new THREE.BufferAttribute(d.N, 4, true)); g.setAttribute('aU', new THREE.BufferAttribute(d.U, 2)); g.setAttribute('aM', new THREE.BufferAttribute(d.M, 4, true)); g.setIndex(new THREE.BufferAttribute(d.I, 1)); return g; };
@@ -78,8 +98,8 @@ export const addShape = s => { reg(s); return s; };
 
 // ---- props: grouped by country square, each remembers where its triangles are, so that it can be taken out and put back
 export class Props {
-  constructor(scene) { this.scene = scene; this.all = []; this.cells = new Map(); this.meshes = []; }
+  constructor(scene) { this.scene = scene; this.all = []; this.cells = new Map(); }
   // gen: () => parts, in world coordinates. o: { kind, cut, note, moss, hit: 'cyl' | 'hull' | 'none', r }
   add(gen, o = {}) { const parts = gen(), b = boundsOf(parts), c = b.getCenter(V()), p = { gen, ...o, b, c, size: b.getSize(V()).length(), id: this.all.length, up: true }; this.all.push(p); if (o.hit !== 'none') { p.shapes = o.hit === 'cyl' ? [addShape(new Cyl(o.x, o.z, o.r, b.min.y, o.top ?? b.max.y, p))] : parts.map(q => addShape(new Convex(planesOf(q), boundsOf([q]), p))); } const k = Math.floor((c.x - X0) / 32) * 64 + Math.floor((c.z - Z0) / 32); let l = this.cells.get(k); if (!l) this.cells.set(k, l = []); l.push([p, parts]); return p; }
-  build() { for (const [k, l] of this.cells) { let nv = 0, ni = 0; const D = l.map(([p, parts]) => { const d = meshOf(parts, { moss: p.moss || 0, ao: (c, f) => { const g = c[1] - H(c[0], c[2]); return lerp(p.shade ?? .55, 1, ss(-.1, 1.5, g)) * (p.aoK ? p.aoK(c) : 1); } }); nv += d.nv; ni += d.ni; return d; }); const P = new Float32Array(nv * 3), N = new Int8Array(nv * 4), U = new Float32Array(nv * 2), M = new Uint8Array(nv * 4), I = new Uint32Array(ni); let v = 0, i = 0; D.forEach((d, n) => { P.set(d.P, v * 3); N.set(d.N, v * 4); U.set(d.U, v * 2); M.set(d.M, v * 4); for (let q = 0; q < d.ni; q++) I[i + q] = d.I[q] + v; const p = l[n][0]; p.i0 = i; p.in = d.ni; v += d.nv; i += d.ni; }); const g = geoOf({ P, N, U, M, I }); g.computeBoundingSphere(); const m = new THREE.Mesh(g, solidMat); m.userData.I = I.slice(); m.userData.still = 1; m.matrixAutoUpdate = false; this.scene.add(m); this.meshes.push(m); for (const [p] of l) p.mesh = m; } this.cells.clear(); }
-  show(p, on) { if (p.up === on) return; p.up = on; const a = p.mesh.geometry.index, s = p.mesh.userData.I; if (on) a.array.set(s.subarray(p.i0, p.i0 + p.in), p.i0); else a.array.fill(0, p.i0, p.i0 + p.in); a.addUpdateRange(p.i0, p.in); a.needsUpdate = true; for (const q of p.shapes || []) q.off = !on; p.onShow?.(on); } }
+  build() { const parts = []; for (const [k, l] of this.cells) { let nv = 0, ni = 0; const D = l.map(([p, parts]) => { const d = meshOf(parts, { moss: p.moss || 0, ao: (c, f) => { const g = c[1] - H(c[0], c[2]); return lerp(p.shade ?? .55, 1, ss(-.1, 1.5, g)) * (p.aoK ? p.aoK(c) : 1); } }); nv += d.nv; ni += d.ni; return d; }); const P = new Float32Array(nv * 3), N = new Int8Array(nv * 4), U = new Float32Array(nv * 2), M = new Uint8Array(nv * 4), I = new Uint32Array(ni); let v = 0, i = 0; D.forEach((d, n) => { P.set(d.P, v * 3); N.set(d.N, v * 4); U.set(d.U, v * 2); M.set(d.M, v * 4); for (let q = 0; q < d.ni; q++) I[i + q] = d.I[q] + v; const p = l[n][0]; p.i0 = i; p.in = d.ni; v += d.nv; i += d.ni; }); const b = new THREE.Box3(), c = V(); for (let q = 0; q < nv; q++) b.expandByPoint(c.set(P[q * 3], P[q * 3 + 1], P[q * 3 + 2])); const sp = b.getBoundingSphere(new THREE.Sphere()); parts.push({ a: { position: P, aN: N, aU: U, aM: M }, i: [I], c: sp.center, r: sp.radius, l }); } const { g, items } = weld(parts, [['position', 3], ['aN', 4, true], ['aU', 2], ['aM', 4, true]]); for (const t of items) for (const [p] of t.p.l) p.i0 += t.s[0]; this.I = g.index; this.I0 = g.index.array.slice(); this.flocks = [new Flock(this.scene, g, wallMat, items, { order: 0, rings: [26, 1e9], step: 8 })]; this.cells.clear(); }
+  show(p, on) { if (p.up === on) return; p.up = on; NOW.stale = 2; const a = this.I, s = this.I0; if (on) a.array.set(s.subarray(p.i0, p.i0 + p.in), p.i0); else a.array.fill(0, p.i0, p.i0 + p.in); a.addUpdateRange(p.i0, p.in); a.needsUpdate = true; for (const q of p.shapes || []) q.off = !on; p.onShow?.(on); } }

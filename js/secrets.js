@@ -24,7 +24,7 @@ export const SECRETS = [
   ['murrow', 'He blinked first', 'Look back at the hill. Do not look away.', 'Stand close before the eyes of Old Murrow and keep still for nine seconds.'],
   ['walker', 'Between two steps', 'The safest place is right underneath.', 'Stay under the belly of the great walker for four seconds.'],
   ['mother', 'Two names in the bark', 'Higher than any cathedral, and there is a top to it.', 'Stand on the very top of the trunk of the Mothertree.'],
-  ['ninth', 'The ninth', 'Eight stand in the sea. The smallest one got lost in the autumn.', 'In the south of the Long October stands a very small Listener. Call beside it, with B or the Call button.'],
+  ['ninth', 'The ninth', 'Eight stand in the sea. The smallest one got lost in the autumn.', 'In the south of the Long October stands a very small Listener. Stand still beside it for a while.'],
   ['cairn', 'One stone more', 'Everybody who passes puts one down, at the edge where the west is highest.', 'On the western cliff, about as far south as the Mothertree, stands a pile of stones. Keep still beside it. It can be done more than once.'],
   ['scale', 'They came to listen', 'Five bells, there and back.', 'In Bellhollow, ring the five bells one after the other from left to right and back again, nine strokes.'],
   ['fire', 'For no reason at all', 'All five at once, when it is dark.', 'At night, hold time, strike all five bells, and let time go.'],
@@ -97,7 +97,7 @@ export class Secrets { constructor(S) { this.S = S; S.sunDir = G.uSun.value; S25
     // two names
     if (land && Math.hypot(p.x, p.z + 2) < 2.6 && p.y > 32 && !this.got.has('mother')) { S.ui.say('Two names, cut small, with a line round them. One of them is his.', 5.5); S.terrain.bloom(0, 8, 14); S.chaos.petals(V(p.x, p.y + 1, p.z), 60, 6, 5); this.find('mother'); }
     // the smallest
-    { const q = S.life.stones.nine; if (q) { const d = Math.hypot(p.x - NINE[0], p.z - NINE[1]), a = S.call > 0 && d < 9 ? 1 : 0; if (a && !this.nk) { this.nk = 9; S.snd.string?.(880, .5, 0, .4); S.snd.string?.(1174.7, .4, 0, .4); this.find('ninth'); } this.nk = Math.max(0, (this.nk || 0) - rdt); q.w = damp(q.w, this.nk > 0 ? 1 : 0, 2, rdt); q.u.uKi.value.w = q.w; if (this.nk > 0) for (const l of S.life.stones.L) l.w = Math.max(l.w, .9); if (d < 40) { const y = q.o.position.y + 1.78; B.light(NINE[0] - .36, y, NINE[1] - .33, .42, GOLD, .35 + .65 * q.w, 3); if (q.w > .1) S.lamps.add(NINE[0], y, NINE[1] - 1, 5, [1.6, 1, .4], q.w); } } }
+    { const q = S.life.stones.nine; if (q) { const d = Math.hypot(p.x - NINE[0], p.z - NINE[1]), a = h.still > 3 && d < 9 ? 1 : 0; if (a && !this.nk) { this.nk = 9; S.snd.string?.(880, .5, 0, .4); S.snd.string?.(1174.7, .4, 0, .4); this.find('ninth'); } this.nk = Math.max(0, (this.nk || 0) - rdt); q.w = damp(q.w, this.nk > 0 ? 1 : 0, 2, rdt); q.u.uKi.value.w = q.w; if (this.nk > 0) for (const l of S.life.stones.L) l.w = Math.max(l.w, .9); if (d < 40) { const y = q.o.position.y + 1.78; B.light(NINE[0] - .36, y, NINE[1] - .33, .42, GOLD, .35 + .65 * q.w, 3); if (q.w > .1) S.lamps.add(NINE[0], y, NINE[1] - 1, 5, [1.6, 1, .4], q.w); } } }
     // a pile of stones
     { const d = Math.hypot(p.x - CAIRN[0], p.z - CAIRN[1]); if (d > 7) this.laid = 0; if (land && d < 3.6 && h.still > 2.2 && !this.laid && this.stones < 24) { this.laid = 1; this.lay(); } }
     // letters
