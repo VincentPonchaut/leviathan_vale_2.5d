@@ -95,6 +95,7 @@ export class Cyl { constructor(x, z, r, y0, y1, own) { this.x = x; this.z = z; t
   span(x, z) { return Math.hypot(x - this.x, z - this.z) < this.r ? [this.y0, this.y1] : null; }
   dist(x, y, z) { const dx = x - this.x, dz = z - this.z, q = Math.hypot(dx, dz) || 1e-3; if (y > this.y1) return [y - this.y1, [0, 1, 0]]; return [q - this.r, [dx / q, 0, dz / q]]; } }
 export const addShape = s => { reg(s); return s; };
+export const dropShape = s => { const b = s.b, a0 = Math.floor(b.min.x / CS), a1 = Math.floor(b.max.x / CS), c0 = Math.floor(b.min.z / CS), c1 = Math.floor(b.max.z / CS); for (let i = a0; i <= a1; i++) for (let j = c0; j <= c1; j++) { const k = key(i + 512, j + 512), l = hash.get(k), n = l ? l.indexOf(s) : -1; if (n >= 0) l.splice(n, 1); } };
 
 // ---- props: grouped by country square, each remembers where its triangles are, so that it can be taken out and put back
 export class Props {

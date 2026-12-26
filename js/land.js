@@ -1,8 +1,14 @@
 // The lie of the land. One field, in steps of two units; where it crosses a step there is a cliff. The eye (terrain.js) and
 // his feet read the same grid.
 import { G, clamp, lerp, ss, vn, fbm, rng, h2 } from './core.js';
-export const X0 = -160, Z0 = -404, NX = 321, NZ = 549, STEP = 2, WATER = -.55, SEAZ = -125, SEAH = 56;
-export const F = new Float32Array(NX * NZ), Gd = new Float32Array(NX * NZ), SM = new Uint8Array(NX * NZ), PA = new Float32Array(NX * NZ);
+export const STEP = 2, WATER = -.55, SEAZ = -125, SEAH = 56;
+// the land that lies under him now: the vale, or one of the lands on the great ones (realm.js). Everybody who asks for the ground
+// asks this one
+export let X0 = -160, Z0 = -404, NX = 321, NZ = 549, BASE = 0, F = new Float32Array(NX * NZ), Gd = new Float32Array(NX * NZ), SM = new Uint8Array(NX * NZ), PA = new Float32Array(NX * NZ);
+export const VALE = { X0, Z0, NX, NZ, BASE, F, Gd, SM, PA }; export let LAND = VALE;
+export function setLand(l) { LAND = l; ({ X0, Z0, NX, NZ, BASE, F, Gd, SM, PA } = l); }
+// an empty one. r: beyond this there is nothing to stand on
+export const newLand = (x, z, r, base) => { const n = r * 2 + 1; return { X0: Math.round(x) - r, Z0: Math.round(z) - r, NX: n, NZ: n, BASE: base, F: new Float32Array(n * n), Gd: new Float32Array(n * n), SM: new Uint8Array(n * n), PA: new Float32Array(n * n), cx: Math.round(x), cz: Math.round(z), r }; };
 const id = (i, j) => j * NX + i;
 // the lands: middle, reach
 export const LANDS = {
@@ -24,13 +30,13 @@ export const WAYS = [
   [[36, -44, 1.5], [54, -56, 1.5], [70, -68, 2.5], [84, -78, 2.5], [96, -84, 2.5]], [[-4, -52, 1.5], [14, -50, 1.5], [36, -44, 1.5]]];
 export const RIVER = [[86, 4], [68, -4], [52, -16], [40, -27], [26, -36], [12, -41], [-6, -45.5], [-20, -50], [-26, -62], [-22, -76], [-16, -92], [-14, -104]];
 const CREEK = [[-40, 30], [-34, 22], [-36, 12], [-33, -4], [-30, -20], [-26, -34], [-20, -50]];
-const segD = (x, z, P) => { let best = 1e9, bt = 0, bi = 0; for (let i = 0; i < P.length - 1; i++) { const a = P[i], b = P[i + 1], dx = b[0] - a[0], dz = b[1] - a[1], t = clamp(((x - a[0]) * dx + (z - a[1]) * dz) / (dx * dx + dz * dz)), ex = x - a[0] - dx * t, ez = z - a[1] - dz * t, d = Math.sqrt(ex * ex + ez * ez); if (d < best) { best = d; bt = t; bi = i; } } return [best, bi, bt]; };
+export const segD = (x, z, P) => { let best = 1e9, bt = 0, bi = 0; for (let i = 0; i < P.length - 1; i++) { const a = P[i], b = P[i + 1], dx = b[0] - a[0], dz = b[1] - a[1], t = clamp(((x - a[0]) * dx + (z - a[1]) * dz) / (dx * dx + dz * dz)), ex = x - a[0] - dx * t, ez = z - a[1] - dz * t, d = Math.sqrt(ex * ex + ez * ez); if (d < best) { best = d; bt = t; bi = i; } } return [best, bi, bt]; };
 const BOX = WAYS.map(P => [Math.min(...P.map(q => q[0])), Math.max(...P.map(q => q[0])), Math.min(...P.map(q => q[1])), Math.max(...P.map(q => q[1]))]);
-export const wayAt = (x, z) => { let d = 1e9, l = 0, s = 0; for (let n = 0; n < WAYS.length; n++) { const P = WAYS[n], b = BOX[n], bx = x < b[0] ? b[0] - x : x > b[1] ? x - b[1] : 0, bz = z < b[2] ? b[2] - z : z > b[3] ? z - b[3] : 0; if (bx * bx + bz * bz > d * d) continue; const [q, i, t] = segD(x, z, P); if (q < d) { d = q; l = lerp(P[i][2], P[i + 1][2], t); s = P[i][2] !== P[i + 1][2] ? 1 : 0; } } return [d, l, s]; };
+export const wayAt = (x, z) => { if (LAND.way) return LAND.way(x, z); let d = 1e9, l = 0, s = 0; for (let n = 0; n < WAYS.length; n++) { const P = WAYS[n], b = BOX[n], bx = x < b[0] ? b[0] - x : x > b[1] ? x - b[1] : 0, bz = z < b[2] ? b[2] - z : z > b[3] ? z - b[3] : 0; if (bx * bx + bz * bz > d * d) continue; const [q, i, t] = segD(x, z, P); if (q < d) { d = q; l = lerp(P[i][2], P[i + 1][2], t); s = P[i][2] !== P[i + 1][2] ? 1 : 0; } } return [d, l, s]; };
 export const riverD = (x, z) => Math.min(segD(x, z, RIVER)[0], segD(x, z, CREEK)[0] + 1.6);
 // round pools on the Rosewater Steps: x, z, radius, level of the step they lie on
 export const POOLS = [[72, 21, 6.2, 2], [88, 19, 7.2, 2], [79, 6.5, 5.6, 3], [96, 5, 7.4, 3], [112, 9, 5.6, 3], [86, -8, 6.4, 4], [104, -10, 7.6, 4], [120, -7, 5.6, 4], [94, -23.5, 6.2, 5], [111, -26, 7.0, 5], [101, -39, 8.6, 6]];
-export function regions(x, z) { // how much of each land there is here
+export function regions(x, z) { if (LAND.regions) return LAND.regions(x, z); // how much of each land there is here
   const n = (fbm(x / 17 + 5, z / 17 + 9, 3) - .5) * 15, w = {}; for (const k in LANDS) { const l = LANDS[k]; w[k] = ss(l.r + 7, l.r - 7, D(x, z, l) + n); } w.sea = ss(SEAZ + 1, SEAZ - 1, z); for (const k in SLANDS) { const l = SLANDS[k]; w[k] = w.sea ? w.sea * ss(l.r + 8, l.r - 8, D(x, z, l) + n) * ss(-4, 10, z - edgeZ(x)) : 0; } w.deep = w.sea ? ss(4, 34, edgeZ(x) - z + n) : 0; return w; }
 // heaps of coral, a channel of sand from the gate to the edge, a level place for the city; then the floor goes down in steps
 function seabed(x, z, n1, n2) { const c = Math.abs(x); let f = 1.35 + n1 * 2.2 + n2 * .9, g = (fbm(x / 12, z / 12, 3) - .5) * 1.4; const put = (t, k, gk = .4) => { f = lerp(f, t, k); g = lerp(g, g * gk, k); };
@@ -73,16 +79,16 @@ function field(x, z) {
 export function buildLand() {
   for (let j = 0; j < NZ; j++) for (let i = 0; i < NX; i++) { const r = field(X0 + i, Z0 + j), k = id(i, j); F[k] = r[0]; Gd[k] = r[1]; SM[k] = r[2]; PA[k] = r[3]; } }
 // height of a step
-export const Y = l => l * STEP - 2;
+export const Y = l => l * STEP - 2 + BASE;
 // the ground at a place, exactly as it is drawn: two triangles to a cell
 const Q = { f: 0, g: 0, sm: 0 };
-export function at(x, z) { let u = clamp(x - X0, 0, NX - 1.001), v = clamp(z - Z0, 0, NZ - 1.001); const i = u | 0, j = v | 0; u -= i; v -= j; const a = id(i, j), b = a + 1, c = a + NX, d = c + 1; let p, q, r, wp, wq, wr; if ((i + j) & 1) { if (u + v < 1) { p = a; q = b; r = c; wq = u; wr = v; } else { p = d; q = c; r = b; wq = 1 - u; wr = 1 - v; } } else if (u > v) { p = b; q = a; r = d; wq = 1 - u; wr = v; } else { p = c; q = d; r = a; wq = u; wr = 1 - v; }
+export function at(x, z) { if (LAND.r && (x - LAND.cx) ** 2 + (z - LAND.cz) ** 2 > LAND.r * LAND.r) { Q.f = -300; Q.g = 0; Q.sm = 0; return Q; } let u = clamp(x - X0, 0, NX - 1.001), v = clamp(z - Z0, 0, NZ - 1.001); const i = u | 0, j = v | 0; u -= i; v -= j; const a = id(i, j), b = a + 1, c = a + NX, d = c + 1; let p, q, r, wp, wq, wr; if ((i + j) & 1) { if (u + v < 1) { p = a; q = b; r = c; wq = u; wr = v; } else { p = d; q = c; r = b; wq = 1 - u; wr = 1 - v; } } else if (u > v) { p = b; q = a; r = d; wq = 1 - u; wr = v; } else { p = c; q = d; r = a; wq = u; wr = 1 - v; }
   wp = 1 - wq - wr; Q.f = F[p] * wp + F[q] * wq + F[r] * wr; Q.g = Gd[p] * wp + Gd[q] * wq + Gd[r] * wr; Q.sm = SM[p] & SM[q] & SM[r]; return Q; }
 export function H(x, z) { const q = at(x, z); return q.sm ? Y(q.f - .5) + q.g : Y(Math.floor(q.f)) + q.g; }
 export const smoothF = (x, z) => at(x, z).f;
 // which way is down, for the faces of cliffs
 export function gradF(x, z) { const e = .8; const gx = at(x + e, z).f - at(x - e, z).f, gz = at(x, z + e).f - at(x, z - e).f, l = Math.hypot(gx, gz) || 1; return [gx / l, gz / l]; }
-export const waterAt = (x, z) => { for (let i = 0; i < POOLS.length; i++) { const p = POOLS[i], a = x - p[0], b = z - p[1], r = p[2] + .3; if (a * a + b * b < r * r) return Y(p[3]) - .12; } if (z < SEAZ) return -99; const h = H(x, z); return h < WATER ? WATER : -99; };
+export const waterAt = (x, z) => { if (LAND !== VALE) return LAND.water ? LAND.water(x, z) : -99; for (let i = 0; i < POOLS.length; i++) { const p = POOLS[i], a = x - p[0], b = z - p[1], r = p[2] + .3; if (a * a + b * b < r * r) return Y(p[3]) - .12; } if (z < SEAZ) return -99; const h = H(x, z); return h < WATER ? WATER : -99; };
 // how level the place is all round, for planting and building
 export const flat = (x, z, r) => { const y = H(x, z); let m = 0; for (let k = 0; k < 8; k++) m = Math.max(m, Math.abs(H(x + Math.cos(k * .785) * r, z + Math.sin(k * .785) * r) - y)); return m; };
 // is this place under the standing water?

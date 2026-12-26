@@ -23,9 +23,18 @@ Then open http://localhost:8000. It needs WebGL 2. The keys are listed in the me
 | `js/render.js` | the picture: light, shadows, water, blur, glow |
 | `js/hero.js`, `blade.js`, `chaos.js`, `held.js` | how he moves, cuts, takes too much, stops time |
 | `js/eye.js` | the camera |
+| `js/heights.js`, `clouds.js`, `titans.js`, `titanbin.js` | the sea of clouds, riding, the seven great ones and their shapes |
+| `js/realm.js`, `lands.js`, `lands_b.js`, `lands_c.js` | how a land is raised on a titan, and the seven plans |
+| `js/songs.js`, `powers.js` | the songs with their beats, the band, and what a whole phrase does |
+| `js/flock.js`, `rubble.js` | thousands of things drawn in a few calls |
 | `js/giants.js`, `life.js`, `sea.js`, `nest.js`, `duel.js`, `worlds.js` | who lives there |
 | `js/secrets.js` | do not look |
+| `js/cheat.js`, `rec.js` | the Workshop (T) and the performance log (L) |
 | `js/audio.js` | all sound is made while it plays, except one recorded blade |
+
+## How to look at everything quickly
+
+`T` opens the Workshop: nothing hurts, fly through everything, always in tune, and buttons that go anywhere, above the clouds too. `L` opens the performance log: it can walk through every place by itself and writes down what each part of the picture costs.
 
 ## Thanks
 
