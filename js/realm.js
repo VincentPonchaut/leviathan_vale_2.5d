@@ -32,7 +32,7 @@ export class Realm { constructor(S, D, T) { this.S = S; this.D = D; this.T = T; 
   thing(parts, u, dy, v, o = {}) { const m = new THREE.Mesh(geoOf(meshOf(parts, { moss: o.moss || 0 })), solidMat); m.position.copy(this.V(u, dy, v)); m.rotation.y = o.ry || 0; m.frustumCulled = false; this.g.add(m); return m; }
   raft(parts, u, dy, v, o) { const q = new Raft(this, parts, u, dy, v, o); this.rafts.push(q); return q; }
   spot(id, n, d, u, v, r = 20) { this.spots.push({ id: this.id + '.' + id, n, d, u, v, r }); } light(u, v, dy = 0) { this.lit.push({ u, v, dy, t: this.r() * 9, k: `${this.id}${this.lit.length}` }); }
-  target(q) { q.on ??= true; this.tg.push(q); q.on0 = q.on; return this.S.blade.target(q); }
+  target(q) { q.on ??= true; q.tol ??= 2.4; this.tg.push(q); q.on0 = q.on; return this.S.blade.target(q); }
   glow(p, s, c, a = 1, r = 5) { const S = this.S; S.bits.light(p.x, p.y, p.z, s, c, a, 0); S.bits.light(p.x, p.y, p.z, s * 3, c, a * .4, 3); if (r) S.lamps.add(p.x, p.y, p.z, r, [c[0] * .6, c[1] * .6, c[2] * .6], a); }
   ghost(n, u, dy, v, a, k, c = [1.05, .72, .42], s = 1) { const S = this.S, p = this.V(u, dy, v); S.spr.put(n, Math.floor(S.t * 2.5 + u * 3) % S.spr.frames(n), a - (S.eye.back || 0), p.x, p.y, p.z, s, c, k, [.20, .12, .04, .25], 0, true); }
   ghostAt(n, x, y, z, a, k, c) { const S = this.S; S.spr.put(n, Math.floor(S.t * 2.5 + x) % S.spr.frames(n), a - (S.eye.back || 0), x, y, z, 1, c, k, [.20, .12, .04, .25], 0, true); }
