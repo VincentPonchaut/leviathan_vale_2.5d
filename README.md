@@ -31,6 +31,9 @@ Then open http://localhost:8000. It needs WebGL 2. The keys are listed in the me
 | `js/songs.js`, `powers.js`, `gifts.js` | the songs with their beats, the band, what a whole phrase does, and what every single stroke in time does |
 | `js/hand.js` | the instrument in his hands: how each of the fifteen plays a long stroke, a quick one, and the beat |
 | `js/fall.js` | the stroke that runs on from where he lands |
+| `js/pad.js` | the controller: finding it, menus, teaching it the buttons, vibration |
+| `js/yard.js` | the testing ground |
+| `js/takes.js`, `snd/` | players who were recorded: violin, strings, choir, horns, brass, drums (made by `tools/takes.py`) |
 | `js/synth.js`, `voices.js`, `tracks.js` | the instruments (strings, horn, electric guitar, fiddle, pan flute, ocarina, synths, a choir and more), computed in the browser on a thread of their own; how one note of them is asked for; and the eight scores |
 | `js/flock.js`, `rubble.js` | thousands of things drawn in a few calls |
 | `js/giants.js`, `life.js`, `sea.js`, `nest.js`, `duel.js`, `worlds.js` | who lives there |
@@ -59,9 +62,17 @@ Whoever has been met once can be met again, from the journal or by standing stil
 
 Fifteen songs, each with an instrument, a beat and a light of its own. A stroke in time is played on that instrument (`hand.js`, always with notes of the chord that is sounding), brings something small with it (`gifts.js`), and a whole phrase ends in something large (`powers.js`). An ocarina lies beside the door in the vale, a pan flute on the table in the hall.
 
-Every place keeps its own music (`Rhythm.host`, or the score of the road), and whatever he plays joins in on its beat with its own voice and power. `E` in the row of songs (`Rhythm.ov`, kept for each place) lets a place play his song instead. The old bell lies under every instrument (`Hand.bell`), a little more of it on the backs of the great ones; the menu says how much.
+Every place keeps its own music (`Rhythm.host`, or the score of the road), and whatever he plays joins in on its beat with its own voice, its own pattern of beats (`Rhythm.as`) and its own power. `E` in the row of songs (`Rhythm.ov`, kept for each place) lets a place play his song instead. The old bell lies under every instrument (`Hand.bell`), a little more of it on the backs of the great ones; the menu says how much.
 
-A bowed string needs up to a tenth of a second before one hears it as there, and the sound card adds a little more. So every note in `synth.js` knows when it is really heard, `voices.js` starts it that much sooner, and `Band.ear` takes off what the sound card adds. In the running game sound and circles were 4 to 10 ms apart after that (measured before the loudspeaker). What is left, for instance with wireless headphones that do not tell the browser how slow they are, can be set by hand in the menu: "Music and circles".
+A bowed string needs up to a tenth of a second before one hears it as there, and the sound card adds a little more. So every note in `synth.js` and `takes.js` knows when it is really heard, `voices.js` starts it that much sooner, and `Band.ear` takes off what the sound card adds. In the running game sound and circles were 4 to 10 ms apart after that (measured before the loudspeaker). What is left, for instance with wireless headphones that do not tell the browser how slow they are, can be set by hand in the menu: "Music and circles".
+
+## The testing ground
+
+A round meadow in still water where the dark comes back as often as he likes (menu: "Testing ground", or the Workshop). Every instrument lies ready there, and gives itself back when he leaves. A board counts for each of them how many strokes it has made, how many it struck with one, and how many in a second. The menu says how many foes there are and who they are; "Figures that stand still" is the fairest measure.
+
+## Controller
+
+Everything works with it, the menus too. The buttons are written in the menu under "Controller", and so is what the browser sees. A controller whose order of buttons the browser does not know can be taught there.
 
 ## How to look at everything quickly
 
@@ -69,4 +80,4 @@ A bowed string needs up to a tenth of a second before one hears it as there, and
 
 ## Thanks
 
-Giants, places, words and sound come from the first Leviathan Vale. Sword sound: "Sword slash and swing" by DavidDumaisAudio, from Pixabay. The light on the sea bed goes back to "Atoll: Outer reef" by Gianfranco Barone and "Abyssal Garden" by Maksymilian Dendura (MIT, see `licenses/`). Lighter versions of the giants were made with [meshoptimizer](https://github.com/zeux/meshoptimizer).
+Giants, places, words and sound come from the first Leviathan Vale. Sword sound: "Sword slash and swing" by DavidDumaisAudio, from Pixabay. The violin, strings, horns, brass and drums in `snd/` are cut from VSCO 2 Community Edition by Versilian Studios (CC0); the choir and the solo cello from Sonatina Symphonic Orchestra by Mattias Westlund and Peter Eastman (CC Sampling Plus 1.0). Details in `licenses/SOUNDS.txt`. The light on the sea bed goes back to "Atoll: Outer reef" by Gianfranco Barone and "Abyssal Garden" by Maksymilian Dendura (MIT, see `licenses/`). Lighter versions of the giants were made with [meshoptimizer](https://github.com/zeux/meshoptimizer).
