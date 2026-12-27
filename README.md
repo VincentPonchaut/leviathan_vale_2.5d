@@ -51,6 +51,8 @@ A door stands by the path near where he wakes (the menu goes there too: "To the 
 | The Shore at Night | synthesizers, slow bass | The Tide, Four in the Morning, The Far Light |
 | The Hill of Seats | a choir in Latin, drums | The Ring of Shields, The Beast Nobody Mentions, The Judge |
 
+Whoever has been met once can be met again, from the journal or by standing still in the middle of the empty ring, and with any song. `Doors.marks` keeps which songs have ended whom and the best time; every song leaves a light of its own colour there and a star over the door in the hall. A second meeting builds the road afresh with `Doors.re` set, so that nothing left over from the first one can be in the way, and it never touches how far he is.
+
 ## How to look at everything quickly
 
 `T` opens the Workshop: nothing hurts, fly through everything, always in tune, and buttons that go anywhere, above the clouds and to every single encounter behind the five doors too. `L` opens the performance log: it can walk through every place by itself and writes down what each part of the picture costs.
