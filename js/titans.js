@@ -6,17 +6,16 @@ import { mat } from './render.js';
 import { CU, FAR } from './clouds.js';
 export const SC = 100, FLOOR = 1000; let D = null, got = null;
 export const loadTitans = () => got ||= import('./titanbin.js').then(m => { const s = atob(m.BIN), u = new Uint8Array(s.length); for (let i = 0; i < s.length; i++) u[i] = s.charCodeAt(i); D = { b: u.buffer, T: m.T }; return D; });
-const TRI = `vec4 tri(float L,vec3 r,vec3 n,out vec3 k){ vec3 a=abs(n); vec2 uv; vec3 tx,ty; if(a.y>a.x&&a.y>a.z){ uv=r.xz; tx=vec3(1.,0.,0.); ty=vec3(0.,0.,1.); } else if(a.x>a.z){ uv=r.zy; tx=vec3(0.,0.,1.); ty=vec3(0.,1.,0.); } else { uv=r.xy; tx=vec3(1.,0.,0.); ty=vec3(0.,1.,0.); } vec4 m=tileN(L,uv); k=tx*m.x+ty*m.y; return tile(L,uv); }\n`;
 const VT = `in vec4 position; in vec4 aN; uniform vec4 uHd,uAn,uTw; uniform vec3 uHp; out vec3 vP; out vec3 vN; out vec3 vL; out vec2 vA; void main(){ vec3 p=position.xyz*uTw.x; vec3 n=normalize(aN.xyz); float w=position.w; vL=p; float br=sin(uT*.42+uTw.z)*.045*uTw.y; float away=smoothstep(uAn.w*1.05,uAn.w*2.1,distance(p,uAn.xyz)); p+=n*br*away*smoothstep(.5,3.5,p.y);
  { float a=uHd.x*w,b=uHd.y*w; vec3 q=p-uHp; float c=cos(a),s=sin(a); q.xz=vec2(q.x*c+q.z*s,-q.x*s+q.z*c); n.xz=vec2(n.x*c+n.z*s,-n.x*s+n.z*c); c=cos(b); s=sin(b); q.yz=vec2(q.y*c-q.z*s,q.y*s+q.z*c); n.yz=vec2(n.y*c-n.z*s,n.y*s+n.z*c); p=uHp+q; }
  vec4 W=modelMatrix*vec4(p*100.,1.); vP=W.xyz; vN=mat3(modelMatrix)*n; vA=vec2(aN.w,w); gl_Position=projectionMatrix*viewMatrix*W; }`;
 // skin: rock seen at every distance with pixels of the same size on the screen. uKi: moss, snow, fire in the cracks, gold
-const FT = FAR + TRI + `in vec3 vP; in vec3 vN; in vec3 vL; in vec2 vA; uniform vec4 uKi; uniform vec3 uTa,uTb,uTm,uTg; float nz(vec3 p,vec3 n){ vec3 a=abs(n); return a.y>a.x&&a.y>a.z?texture(tNoise,p.xz).r:a.x>a.z?texture(tNoise,p.zy).g:texture(tNoise,p.xy).b; }
-void main(){ vec3 n=normalize(vN),k,k2; float L=distance(vP,uCam); 
+const FT = FAR + `in vec3 vP; in vec3 vN; in vec3 vL; in vec2 vA; uniform vec4 uKi; uniform vec3 uTa,uTb,uTm,uTg; float nz(vec3 p,vec3 n){ vec3 a=abs(n); return a.y>a.x&&a.y>a.z?texture(tNoise,p.xz).r:a.x>a.z?texture(tNoise,p.zy).g:texture(tNoise,p.xy).b; }
+void main(){ vec3 n=normalize(vN),k; float L=distance(vP,uCam); 
 #ifdef DEPTH
  o0=vec4(1.);
 #else
- float lv=max(0.,log2(L/70.)),l0=floor(lv),f=smoothstep(.3,.7,fract(lv)); float s0=6.4*exp2(l0); vec4 t=tri(3.,vP/s0,n,k),t2=tri(3.,vP/(s0*2.)+.37,n,k2); t=mix(t,t2,f); k=mix(k,k2,f); float q=exp2(floor(max(0.,log2(L/160.)))); vec3 sp=floor(vP/q*2.)*q*.5; float a=nz(sp*.0021,n),b=nz(sp*.0093+.3,n),c1=nz(sp*.034+.1,n);
+ float lv=max(0.,log2(L/70.)),l0=floor(lv),f=smoothstep(.3,.7,fract(lv)); float s0=6.4*exp2(l0); vec4 t=duo(3.,vP,n,s0,f,k); float q=exp2(floor(max(0.,log2(L/160.)))); vec3 sp=floor(vP/q*2.)*q*.5; float a=nz(sp*.0021,n),b=nz(sp*.0093+.3,n),c1=nz(sp*.034+.1,n);
  vec3 al=mix(uTa,uTb,sat(.15+.62*lin(t.rgb).g*3.2*.5+.55*(a-.35)+.25*(b-.5))); al*=.82+.36*texture(tNoise,vec2(sp.y*.0062+a*.10,.3)).r; float ck=smoothstep(.055,.0,abs(b-.50)+.05*(c1-.5)); al*=1.-.55*ck; vec3 n0=n; n=normalize(n+k*.75+(vec3(b,a,c1)-.5)*.35);
  float up=n0.y*.8+(a-.5)*.75+(b-.5)*.5; float mo=smoothstep(.44,.52,up)*uKi.x; vec3 mc=mix(uTm*.22,uTm,sat(.25+t.r*.9+(c1-.5)*.9)); al=mix(al,mc,mo); float sn=smoothstep(.12,.30,n0.y*.75+(a-.5)*.7+.10)*uKi.y; al=mix(al,vec3(.52,.60,.74)*(.8+.4*c1),sn);
  float go=uKi.w*smoothstep(.55,.62,.35*a+.45*vA.y+.25*b+.10); al=mix(al,vec3(.95,.58,.14)*(.5+.9*t.r),go); float ao=mix(.22,1.,vA.x); vec3 vw=normalize(uCam-vP); float d=max(dot(n,uSun),0.); d*=smoothstep(.12,.55,vA.x+.25); float up2=n.y*.5+.5; vec3 c=al*(mix(uGndC*1.3+uCldA*.25,uSkyC*1.15,up2)*ao+uSunC*d); c+=al*uSkyC*.35*pow(1.-sat(dot(vw,n0)),3.); if(go>.1){ vec3 h=normalize(uSun+vw); c+=uSunC*vec3(1.,.7,.3)*pow(sat(dot(n,h)),30.)*.8*go; }

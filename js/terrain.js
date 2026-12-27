@@ -20,7 +20,10 @@ const TV = /* glsl */`in vec3 position; in vec4 aN,aW,aV,cA,cB; out vec3 vP; out
 // colours are kept as roots, for finer dark tones
 export const GRASSC = `vec3 grassC(float v,vec3 a,vec3 b){ v=sat(v); vec3 m=mix(a,b,.52); vec3 c=v<.5?mix(a,m,v*2.):mix(m,b,v*2.-1.); return c+b*.30*smoothstep(.82,1.,v); }\n`;
 const TF = GRASSC + /* glsl */`in vec3 vP; in vec3 vN; in vec4 vW,vW2,vA,vB; in float vT; uniform sampler2D tMow;
-void main(){ float wall=step(.5,vA.w); if(uHid>.01&&(wall>.5||vP.y>uHero.y+.8))see(vP,uHid);
+void main(){ float wall=step(.5,vA.w);
+#ifndef WHOLE
+ if(uHid>.01&&(wall>.5||vP.y>uHero.y+.8))see(vP,uHid);
+#endif
 #ifdef DEPTH
  o0=vec4(1.);
 #else
@@ -39,7 +42,7 @@ void main(){ float wall=step(.5,vA.w); if(uHid>.01&&(wall>.5||vP.y>uHero.y+.8))s
 
 const room = n => ({ P: new Float32Array(n * 3), N: new Int8Array(n * 4), W: new Uint8Array(n * 4), V: new Uint8Array(n * 4), A: new Uint8Array(n * 4), B: new Uint8Array(n * 4) });
 export class Terrain {
-  constructor(scene, over) { this.scene = scene; this.over = over; this.chunks = []; this.mow = new Uint8Array(NX * NZ * 4); this.mowT = new THREE.DataTexture(this.mow, NX, NZ); this.mowT.magFilter = THREE.LinearFilter; this.mowT.minFilter = THREE.LinearFilter; this.mowT.needsUpdate = true; this.uMow = G.tMow; G.tMow.value = this.mowT; this.m = mat({ vert: TV, frag: TF }); this.live = new Map(); }
+  constructor(scene, over) { this.scene = scene; this.over = over; this.chunks = []; this.mow = new Uint8Array(NX * NZ * 4); this.mowT = new THREE.DataTexture(this.mow, NX, NZ); this.mowT.magFilter = THREE.LinearFilter; this.mowT.minFilter = THREE.LinearFilter; this.mowT.needsUpdate = true; this.uMow = G.tMow; G.tMow.value = this.mowT; this.m = mat({ vert: TV, frag: TF, whole: true }); this.live = new Map(); }
   async build(on) { const C = 32; let n = 0; const tot = Math.ceil((NX - 1) / C) * Math.ceil((NZ - 1) / C); for (let j = 0; j < NZ - 1; j += C) for (let i = 0; i < NX - 1; i += C) { this.chunk(i, j, Math.min(C, NX - 1 - i), Math.min(C, NZ - 1 - j)); if (++n % 6 === 0) { on?.(n / tot); await tick(); } } const { g, items } = weld(this.chunks, [['position', 3], ['aN', 4, true], ['aW', 4, true], ['aV', 4, true], ['cA', 4, true], ['cB', 4, true]]); this.chunks = null; this.X = null; this.flocks = [new Flock(this.scene, g, this.m, items, { lod: [38, 88], order: 2, rings: [26, 1e9], step: 4 })]; this.water(); }
   // grass that was cut is short for a while; ground that was burnt is black
   cut(x, z, r, burn = 0) { const a = Math.max(0, Math.floor(x - r - X0)), b = Math.min(NX - 1, Math.ceil(x + r - X0)), c = Math.max(0, Math.floor(z - r - Z0)), d = Math.min(NZ - 1, Math.ceil(z + r - Z0)); for (let j = c; j <= d; j++) for (let i = a; i <= b; i++) { const q = Math.hypot(i + X0 - x, j + Z0 - z); if (q > r + .4) continue; const k = id(i, j), v = q < r - .5 ? 255 : 160; this.mow[k * 4] = Math.max(this.mow[k * 4], v); if (burn) this.mow[k * 4 + 1] = Math.max(this.mow[k * 4 + 1], v * burn); this.live.set(k, Math.max(this.live.get(k) || 0, burn > .5 ? 80 + Math.random() * 40 : 26 + Math.random() * 18)); } this.mowT.needsUpdate = true; }
