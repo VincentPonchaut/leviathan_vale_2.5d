@@ -28,8 +28,10 @@ Then open http://localhost:8000. It needs WebGL 2. The keys are listed in the me
 | `js/doors.js`, `house.js`, `rounds.js` | the house of five doors: going in and out, the hall, and what all the encounters have in common |
 | `js/road_a.js` to `road_d.js` | the five roads: winter, canyon, cliffs and night shore, arena |
 | `js/vista.js`, `bodies.js`, `bodybin.js` | the far country round a road with its sea, and the big bodies put together from pieces |
-| `js/songs.js`, `powers.js` | the songs with their beats, the band, and what a whole phrase does |
-| `js/voices.js`, `tracks.js` | the instruments of the roads (strings, electric guitar, fiddle, synths, a choir) and their six scores, all computed in the browser |
+| `js/songs.js`, `powers.js`, `gifts.js` | the songs with their beats, the band, what a whole phrase does, and what every single stroke in time does |
+| `js/hand.js` | the instrument in his hands: how each of the fifteen plays a long stroke, a quick one, and the beat |
+| `js/fall.js` | the stroke that runs on from where he lands |
+| `js/synth.js`, `voices.js`, `tracks.js` | the instruments (strings, horn, electric guitar, fiddle, pan flute, ocarina, synths, a choir and more), computed in the browser on a thread of their own; how one note of them is asked for; and the eight scores |
 | `js/flock.js`, `rubble.js` | thousands of things drawn in a few calls |
 | `js/giants.js`, `life.js`, `sea.js`, `nest.js`, `duel.js`, `worlds.js` | who lives there |
 | `js/secrets.js` | do not look |
@@ -52,6 +54,12 @@ A door stands by the path near where he wakes (the menu goes there too: "To the 
 | The Hill of Seats | a choir in Latin, drums | The Ring of Shields, The Beast Nobody Mentions, The Judge |
 
 Whoever has been met once can be met again, from the journal or by standing still in the middle of the empty ring, and with any song. `Doors.marks` keeps which songs have ended whom and the best time; every song leaves a light of its own colour there and a star over the door in the hall. A second meeting builds the road afresh with `Doors.re` set, so that nothing left over from the first one can be in the way, and it never touches how far he is.
+
+## Songs, strokes and the moment they meet
+
+Fifteen songs, each with an instrument, a beat and a light of its own. A stroke in time is played on that instrument (`hand.js`, always with notes of the chord that is sounding), brings something small with it (`gifts.js`), and a whole phrase ends in something large (`powers.js`). An ocarina lies beside the door in the vale, a pan flute on the table in the hall.
+
+A bowed string needs up to a tenth of a second before one hears it as there, and the sound card adds a little more. So every note in `synth.js` knows when it is really heard, `voices.js` starts it that much sooner, and `Band.ear` takes off what the sound card adds. In the running game sound and circles were 4 to 10 ms apart after that (measured before the loudspeaker). What is left, for instance with wireless headphones that do not tell the browser how slow they are, can be set by hand in the menu: "Music and circles".
 
 ## How to look at everything quickly
 
