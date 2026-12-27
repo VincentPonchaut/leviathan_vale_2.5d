@@ -18,7 +18,7 @@ uniform mat4 modelMatrix,viewMatrix,projectionMatrix; uniform vec3 uCam,uTune,uS
 float h21(vec2 p){ p=fract(p*vec2(.1031,.1030)); p+=dot(p,p.yx+33.33); return fract((p.x+p.y)*p.x); }
 float h11(float p){ p=fract(p*.1031); p*=p+33.33; p*=p+p; return fract(p); }
 `;
-const FRAG = `uniform sampler2DArray tTile,tTileN; uniform sampler2D tNoise,tCau; uniform sampler2DShadow tSh; uniform vec4 uLP[${NL}]; uniform vec3 uLC[${NL}]; uniform int uLN;
+const FRAG = `uniform sampler2DArray tTile,tTileN; uniform sampler2D tNoise,tCau; uniform sampler2DShadow tSh; uniform vec4 uLP[${NL}]; uniform vec3 uLC[${NL}]; uniform int uLN; uniform vec4 uLB; float gSh=-1.;
 vec3 lin(vec3 c){ return c*c*(c*.305306011+.682171111)+c*.012522878; }
 // a pixel of the drawing keeps its hard edge, and the edge itself is smooth on the screen
 vec2 fat(vec2 uv,vec2 n){ vec2 p=uv*n,w=max(fwidth(p),vec2(1e-4)),s=floor(p+.5),q=s+clamp((p-s)/w,-.5,.5); return mix(q,p,smoothstep(.7,1.,w))/n; }
@@ -31,14 +31,14 @@ vec4 duo(float l,vec3 r,vec3 n,float s,float f,out vec3 k){ vec3 a=abs(n),tx,ty;
  m.xy=m.xy*2.-1.; k=tx*m.x+ty*m.y; return t; }
 float bayer(vec2 p){ ivec2 q=ivec2(p)&3; int i=q.x+q.y*4; float b[16]=float[16](0.,8.,2.,10.,12.,4.,14.,6.,3.,11.,1.,9.,15.,7.,13.,5.); return (b[i]+.5)/16.; }
 #ifndef DEPTH
-float clouds(vec3 P){ vec2 q=(P.xz-uSun.xz/uSun.y*P.y)*.0075+vec2(uT*.0045,uT*.0016); float n=texture(tNoise,q).r*.62+texture(tNoise,q*2.3+.37).r*.38; return smoothstep(.40,.56,n+.02); }
+float clouds(vec3 P){ vec2 q=(P.xz-uSun.xz/uSun.y*P.y)*.0075+vec2(uT*.0045,uT*.0016); float n=textureLod(tNoise,q,0.).r*.62+textureLod(tNoise,q*2.3+.37,0.).r*.38; return smoothstep(.40,.56,n+.02); }
 float sunAt(vec3 P,float nl){ vec4 s=uSM*vec4(P+uSun*(.05+.10*(1.-nl)),1.); vec3 c=s.xyz*.5+.5; vec2 e=min(c.xy,1.-c.xy); float edge=smoothstep(.0,.06,min(e.x,e.y)); if(edge<=0.||c.z>1.)return 1.; float t=uShP.x,r=0.; c.z-=.00044;
   
 #ifdef LEAF
  r=texture(tSh,vec3(c.xy+vec2(-.5,-.5)*t,c.z))+texture(tSh,vec3(c.xy+vec2(.5,.5)*t,c.z)); return mix(1.,r*.5,edge);
 #endif
  r+=texture(tSh,vec3(c.xy+vec2(-.6,-1.4)*t,c.z)); r+=texture(tSh,vec3(c.xy+vec2(1.4,-.6)*t,c.z)); r+=texture(tSh,vec3(c.xy+vec2(.6,1.4)*t,c.z)); r+=texture(tSh,vec3(c.xy+vec2(-1.4,.6)*t,c.z)); r+=texture(tSh,vec3(c.xy,c.z)); return mix(1.,r*.2,edge); }
-vec3 lamps(vec3 P,vec3 N,float wrap){ vec3 s=vec3(0.); for(int i=0;i<uLN;i++){ vec3 d=uLP[i].xyz-P; float q=dot(d,d),r=uLP[i].w; if(q>r*r)continue; float a=sat(1.-q/(r*r)); s+=uLC[i]*a*a/(1.+q*.35)*sat((dot(N,d)/sqrt(q+.01)+wrap)/(1.+wrap)); } return s; }
+vec3 lamps(vec3 P,vec3 N,float wrap){ vec3 s=P-uLB.xyz; if(dot(s,s)>uLB.w)return vec3(0.); s=vec3(0.); for(int i=0;i<uLN;i++){ vec3 d=uLP[i].xyz-P; float q=dot(d,d),r=uLP[i].w; if(q>r*r)continue; float a=sat(1.-q/(r*r)); s+=uLC[i]*a*a/(1.+q*.35)*sat((dot(N,d)/sqrt(q+.01)+wrap)/(1.+wrap)); } return s; }
 // the sea is a block with two faces to the air, its front and its roof, and a way through the middle when it stands open
 bool inSea(vec3 p){ return p.z<SEAZ&&p.y<SEAH&&!(uSea.z>.01&&abs(p.x)<uSea.z); }
 // how much of it lies between a place and the eye
@@ -51,7 +51,7 @@ vec3 fogC(vec3 v){ float m=max(dot(v,uSun),0.); return uFog.rgb*(.86+.30*m)+uSun
 ${CUT}vec3 air(vec3 c,vec3 P){ if(uTwo.y>0.){ float s=step(0.,(P.x-uTwo.x)*uTwo.z),g=dot(c,vec3(.3,.6,.1)); c=mix(c,mix(vec3(g)*vec3(.62,.72,.86),c*vec3(1.22,1.06,.78)+vec3(g)*vec3(.10,.06,.0),s),uTwo.y); } float wl=wetWay(P); if(wl>0.&&uWet<.5)c=water(c,P,wl);
   vec3 d=P-uCam; float L=length(d); vec3 v=d/L; float op=opn(v); wl*=1.-.6*op; float hf=exp(-max(P.y-uFogH.x,0.)/uFogH.y)*uFogH.z*sat((L-wl-14.)/90.); float f=1.-exp(-max(0.,L-wl-26.)*uFog.w)*(1.-hf*.6); f*=1.-.86*op; c=mix(c,fogC(v),sat(f)); if(wl>0.&&uWet>=.5)c=water(c,P,wl); return c; }
 vec3 aimLine(vec3 P,vec3 c){ if(uAimK.x<=0.)return c; vec3 r=P-uAimO.xyz; float s=dot(r,uAimD),e=dot(r,uAimN); vec3 X=cross(uAimN,uAimD); float a=abs(dot(r,X)),w=uAimK.z+s*uAimK.w; float in0=smoothstep(.6,1.6,s)*step(s,uAimK.y)*smoothstep(w,w*.8,a)*uAimK.x; float px=max(fwidth(e),.012); float l=smoothstep(px*2.2,px*.6,abs(e)),g=exp(-abs(e)*3.2)*.30; vec3 k=mix(vec3(1.5,.42,.10),uTune,uAimO.w); return c+k*(l*2.2+g)*in0*(.75+.25*sin(s*1.4-uR*9.)); }
-vec3 shade(vec3 al,vec3 N,vec3 P,float ao,float spec,float em,float back){ if(uSnow>0.&&(P.y<300.||uUpk>.5)&&!inSea(P)){ float sn=texture(tNoise,floor(P.xz*PPU*.5)/(PPU*.5)*.11).r; float sk=smoothstep(1.05-uSnow*.95,1.35-uSnow*.95,N.y*.85+sn*.55); float dr=texture(tNoise,P.xz*.021).r; sk*=1.-.20*step(.001,back); al=mix(al,vec3(.42,.49,.60)*(.62+.34*sn+.42*dr),sk*.94); spec*=1.-sk; } float nl=dot(N,uSun),d=sat((nl+back)/(1.+back)); float sh=d>0.?sunAt(P,sat(nl)):0.; vec3 V0=normalize(uCam-P),sc=uSunC; vec3 amb=mix(uGndC,uSkyC,N.y*.5+.5)*ao; if(inSea(P)){ float dp=SEAH-P.y,dk=mix(.035,1.,smoothstep(-40.,8.,P.y)); vec3 at=exp(-dp*vec3(.0088,.0060,.0042))*dk; vec2 q=(P.xz-uSun.xz/uSun.y*P.y*.6)/12.; float k=.36+.80*texture(tCau,q).r+.42*texture(tCau,q*.31+.2).g; sc*=at*k*vec3(.95,1.05,1.05); amb*=vec3(.80,1.02,1.08)*at*1.15; } else sh*=mix(.34,1.,clouds(P));
+vec3 shade(vec3 al,vec3 N,vec3 P,float ao,float spec,float em,float back){ if(uSnow>0.&&(P.y<300.||uUpk>.5)&&!inSea(P)){ float sn=texture(tNoise,floor(P.xz*PPU*.5)/(PPU*.5)*.11).r; float sk=smoothstep(1.05-uSnow*.95,1.35-uSnow*.95,N.y*.85+sn*.55); float dr=texture(tNoise,P.xz*.021).r; sk*=1.-.20*step(.001,back); al=mix(al,vec3(.42,.49,.60)*(.62+.34*sn+.42*dr),sk*.94); spec*=1.-sk; } float nl=dot(N,uSun),d=sat((nl+back)/(1.+back)); float sh=0.; if(d>0.){ sh=sunAt(P,sat(nl)); gSh=sh; } vec3 V0=normalize(uCam-P),sc=uSunC; vec3 amb=mix(uGndC,uSkyC,N.y*.5+.5)*ao; if(inSea(P)){ float dp=SEAH-P.y,dk=mix(.035,1.,smoothstep(-40.,8.,P.y)); vec3 at=exp(-dp*vec3(.0088,.0060,.0042))*dk; vec2 q=(P.xz-uSun.xz/uSun.y*P.y*.6)/12.; float k=.36+.80*texture(tCau,q).r+.42*texture(tCau,q*.31+.2).g; sc*=at*k*vec3(.95,1.05,1.05); amb*=vec3(.80,1.02,1.08)*at*1.15; } else if(sh>0.)sh*=mix(.34,1.,clouds(P));
   vec3 c=al*(amb+sc*d*sh+lamps(P,N,back)*(.4+.6*ao)); if(spec>.02){ vec3 h=normalize(uSun+V0); float q=pow(sat(dot(N,h)),mix(18.,70.,spec)); c+=sc*q*spec*spec*sh*1.6*mix(vec3(1.),al*2.,.6); c+=al*spec*uSkyC*.35*pow(1.-sat(dot(N,V0)),3.); }
   return c+al*em*7.; }
 #endif

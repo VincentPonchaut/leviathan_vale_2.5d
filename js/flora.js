@@ -72,7 +72,7 @@ flat in vec2 vGo;
 uniform vec4 uGo;
 #endif
 #endif
-void main(){ vec4 t=textureGrad(tFl,fat(vU,vec2(640.,384.)),dFdx(vU),dFdy(vU)); float w=max(fwidth(vU.x)*640.,.001); if(t.a<mix(.5,.30,smoothstep(1.,4.,w)))discard; see(vP,step(vF,.5)+step(2.5,vF)*step(vF,3.5)+step(.5,vF)*step(vF,1.5),1.7);
+void main(){ vec2 p0=vU*vec2(640.,384.),d1=dFdx(p0),d2=dFdy(p0),w2=max(abs(d1)+abs(d2),vec2(1e-4)),s0=floor(p0+.5),q0=mix(s0+clamp((p0-s0)/w2,-.5,.5),p0,smoothstep(.7,1.,w2)); vec4 t=textureLod(tFl,q0/vec2(640.,384.),.5*log2(max(max(dot(d1,d1),dot(d2,d2)),1e-8))); float w=max(w2.x,.001); if(t.a<mix(.5,.30,smoothstep(1.,4.,w)))discard; see(vP,step(vF,.5)+step(2.5,vF)*step(vF,3.5)+step(.5,vF)*step(vF,1.5),1.7);
 #ifdef PIECE
  if(vCut<0.)discard; if(uGo.x>0.&&h21(floor(gl_FragCoord.xy/3.))<uGo.x)discard;
 #endif
@@ -86,7 +86,7 @@ void main(){ vec4 t=textureGrad(tFl,fat(vU,vec2(640.,384.)),dFdx(vU),dFdy(vU)); 
  t.rgb/=t.a; int k=int(vK)*4; float v=t.r; vec3 a,m,b; if(vF>3.5){ a=vCa*vCa; b=vCb*vCb; m=mix(a,b,.5); } else { a=uPal[k]; m=uPal[k+1]; b=uPal[k+2]; } vec3 al=v<.5?mix(a,m,v*2.):mix(m,b,v*2.-1.); if(t.g>.35){ vec3 f=uPal[k+3]; al=t.g<.8?vec3(1.,.72,.12):f*(.35+.75*v); }
  vec3 n=vN; if(vF<.5){ vec3 q=vec3(vQ,sqrt(max(0.,1.-dot(vQ,vQ)*.8))); n=normalize(vN*.9+uRt*q.x*.75+uUp*q.y*.75+normalize(uCam-vP)*q.z*.35); }
  float ao=vAo*(vF<.5?mix(.55,1.,v):mix(.40,1.,smoothstep(0.,.55,t.b))); float em=(vK==float(PTHORN)&&t.g>.8)?.12:(vK>=float(PGLOW)&&vK<float(PGLOW)+2.&&t.g>.35)?.40*(.8+.2*sin(uT*1.7+vP.x*.6+vP.z*.4)):0.;
- vec3 c=shade(al,n,vP,ao,0.,em,.35); if(vF<.5){ float bk=pow(sat(dot(normalize(vP-uCam),uSun)),3.); c+=al*uSunC*bk*.5*sunAt(vP,1.); } 
+ vec3 c=shade(al,n,vP,ao,0.,em,.35); if(vF<.5){ float bk=pow(sat(dot(normalize(vP-uCam),uSun)),3.); if(bk>.003)c+=al*uSunC*bk*.5*(gSh<0.?sunAt(vP,1.):gSh); } 
  #ifdef PIECE
  c+=vec3(1.8,.5,.1)*smoothstep(.10,.0,vCut)*(1.-uGo.y);
  #endif
