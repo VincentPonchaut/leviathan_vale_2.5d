@@ -29,6 +29,7 @@ Then open http://localhost:8000. It needs WebGL 2. The keys are listed in the me
 | `js/road_a.js` to `road_d.js` | the five roads: winter, canyon, cliffs and night shore, arena |
 | `js/vista.js`, `bodies.js`, `bodybin.js` | the far country round a road with its sea, and the big bodies put together from pieces |
 | `js/songs.js`, `powers.js`, `gifts.js` | the songs with their beats, the band, what a whole phrase does, and what every single stroke in time does |
+| `js/storms.js` | what comes when the blade has gathered long enough: fifteen of them, one for each instrument |
 | `js/hand.js` | the instrument in his hands: how each of the fifteen plays a long stroke, a quick one, and the beat |
 | `js/fall.js` | the stroke that runs on from where he lands |
 | `js/pad.js` | the controller: finding it, menus, teaching it the buttons, vibration |
@@ -62,13 +63,19 @@ Whoever has been met once can be met again, from the journal or by standing stil
 
 Fifteen songs, each with an instrument, a beat and a light of its own. A stroke in time is played on that instrument (`hand.js`, always with notes of the chord that is sounding), brings something small with it (`gifts.js`), and a whole phrase ends in something large (`powers.js`). An ocarina lies beside the door in the vale, a pan flute on the table in the hall.
 
+The steeper the line, the higher the note (`Hand.tilt`, always a note of the chord). A quick cut on the beat of whatever is playing (`Band.hit`) reaches further, strikes harder and is heard softly on his instrument; nothing on the screen says so. `E` and `X` together: he goes up, turning. When time stops, the two lights come in once (`Held.call`), and a tap as they meet is a stroke in tune, with nothing to hold; so is every tap on the beat after it.
+
+## When the blade has gathered long enough
+
+`Shift` and `X` held call something that belongs to the instrument: a flower as wide as a square, a tree, a flock, a harp in the sky, whales, a carousel, a house of mirrors, a hammer, falling stars, silence, a whole orchestra, a firestorm, a whirlwind, a dome of light, a sword. All of them are made of twelve kinds of one surface (`Veils` in `storms.js`: one shader, eighteen of them at once at most, one draw call each), with sparks, lines and light from the rest of the game.
+
 Every place keeps its own music (`Rhythm.host`, or the score of the road), and whatever he plays joins in on its beat with its own voice, its own pattern of beats (`Rhythm.as`) and its own power. `E` in the row of songs (`Rhythm.ov`, kept for each place) lets a place play his song instead. The old bell lies under every instrument (`Hand.bell`), a little more of it on the backs of the great ones; the menu says how much.
 
 A bowed string needs up to a tenth of a second before one hears it as there, and the sound card adds a little more. So every note in `synth.js` and `takes.js` knows when it is really heard, `voices.js` starts it that much sooner, and `Band.ear` takes off what the sound card adds. In the running game sound and circles were 4 to 10 ms apart after that (measured before the loudspeaker). What is left, for instance with wireless headphones that do not tell the browser how slow they are, can be set by hand in the menu: "Music and circles".
 
 ## The testing ground
 
-A round meadow in still water where the dark comes back as often as he likes (menu: "Testing ground", or the Workshop). Every instrument lies ready there, and gives itself back when he leaves. A board counts for each of them how many strokes it has made, how many it struck with one, and how many in a second. The menu says how many foes there are and who they are; "Figures that stand still" is the fairest measure.
+A round meadow in still water where the dark comes back as often as he likes (menu: "Testing ground", or the Workshop). Every instrument lies ready there, and gives itself back when he leaves. A board counts for each of them how many strokes it has made, how many it struck with one, and how many in a second. The menu says how many foes there are and who they are; "Figures that stand still" is the fairest measure. His own music plays there first; `E` in the row of songs goes back and forth between it and the music of the meadow, which the menu can change.
 
 ## Controller
 
