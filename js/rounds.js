@@ -15,7 +15,7 @@ export class Round { constructor(R, i, o) { this.R = R; this.S = R.S; this.i = i
   run(g) { this.co.push(g); return g; } stop(g) { const i = this.co.indexOf(g); if (i >= 0) this.co.splice(i, 1); }
   *wait(s, f) { if (!(s > 0)) { yield; return; } for (let t = 0; t < s; t += yield) f?.(t / s, t); }
   // until the next bar begins, so that what comes, comes with the music
-  *bar(f) { const B = this.S.band, L = this.S.rhythm.B * this.S.rhythm.def.u; if (!B?.on || this.S.hold.on) return; let l = L - Math.max(0, B.since()) % L; if (l < .12) return; for (; l > 0; l -= yield) f?.(1 - l / L); }
+  *bar(f) { const B = this.S.band, L = this.beats * this.u; if (!B?.on || this.S.hold.on) return; let l = L - Math.max(0, B.since()) % L; if (l < .12) return; for (; l > 0; l -= yield) f?.(1 - l / L); }
   // the measure of the road, whatever he may have put on instead of its music
   get u() { return (this.S.tune || this.S.rhythm.def).u; } get beats() { return this.S.tune?.B || this.S.rhythm.B; }
   target(o) { const t = this.R.target({ on: false, tol: 3, ...o, hit: I => (o.hit || (J => this.strike(J, t)))(I) }); this.tg.push(t); return t; }
