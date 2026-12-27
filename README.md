@@ -59,6 +59,8 @@ Whoever has been met once can be met again, from the journal or by standing stil
 
 Fifteen songs, each with an instrument, a beat and a light of its own. A stroke in time is played on that instrument (`hand.js`, always with notes of the chord that is sounding), brings something small with it (`gifts.js`), and a whole phrase ends in something large (`powers.js`). An ocarina lies beside the door in the vale, a pan flute on the table in the hall.
 
+Every place keeps its own music (`Rhythm.host`, or the score of the road), and whatever he plays joins in on its beat with its own voice and power. `E` in the row of songs (`Rhythm.ov`, kept for each place) lets a place play his song instead. The old bell lies under every instrument (`Hand.bell`), a little more of it on the backs of the great ones; the menu says how much.
+
 A bowed string needs up to a tenth of a second before one hears it as there, and the sound card adds a little more. So every note in `synth.js` knows when it is really heard, `voices.js` starts it that much sooner, and `Band.ear` takes off what the sound card adds. In the running game sound and circles were 4 to 10 ms apart after that (measured before the loudspeaker). What is left, for instance with wireless headphones that do not tell the browser how slow they are, can be set by hand in the menu: "Music and circles".
 
 ## How to look at everything quickly

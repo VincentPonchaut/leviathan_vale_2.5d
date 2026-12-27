@@ -16,7 +16,8 @@ export class Round { constructor(R, i, o) { this.R = R; this.S = R.S; this.i = i
   *wait(s, f) { if (!(s > 0)) { yield; return; } for (let t = 0; t < s; t += yield) f?.(t / s, t); }
   // until the next bar begins, so that what comes, comes with the music
   *bar(f) { const B = this.S.band, L = this.S.rhythm.B * this.S.rhythm.def.u; if (!B?.on || this.S.hold.on) return; let l = L - Math.max(0, B.since()) % L; if (l < .12) return; for (; l > 0; l -= yield) f?.(1 - l / L); }
-  get u() { return this.S.rhythm.def.u; }
+  // the measure of the road, whatever he may have put on instead of its music
+  get u() { return (this.S.tune || this.S.rhythm.def).u; } get beats() { return this.S.tune?.B || this.S.rhythm.B; }
   target(o) { const t = this.R.target({ on: false, tol: 3, ...o, hit: I => (o.hit || (J => this.strike(J, t)))(I) }); this.tg.push(t); return t; }
   // ---- what he does to it. A stroke in tune counts one whole light
   strike(I, t, k = 1) { const S = this.S; if (!this.on || S.rt - (t.ht ?? -9) < (I.kd === 3 ? .4 : .16)) return 0; t.ht = S.rt; const d = k * (I.kd === 2 ? I.storm ? 1.6 : 1 : I.kd === 3 ? .8 : I.long ? .7 : .34), was = this.hp; this.hp = Math.max(0, this.hp - d); const c = t.p; this.o.hurt?.(this, I, t, d); S.shake(.10 + .1 * d); S.stop = Math.max(S.stop, .05 + .05 * d); S.snd.bite?.(.8); S.snd.fell?.('stone', .3 + .3 * d, 4); S.lines.ring(c, .4, 5 + 4 * d, .45, I.kd === 2 ? TUNE : I.kd === 3 ? [2.6, .32, 1.9] : [2, 1.8, 1.5], { face: 1, w: .06 }); S.bits.burst(14 + 16 * d, 'g', c, 9, { L: .8, s: .22, s1: .02, g: 4, c: I.kd === 2 ? TUNE : GOLD, sh: 1 }, 2); for (let i = 1; i <= this.N; i++) if (was > this.N - i && this.hp <= this.N - i) this.pip(i - 1); if (this.hp <= .02) { this.hp = 0; this.by = I.kd === 3 ? 'dark' : S.rhythm.id; this.win(); } return d; }

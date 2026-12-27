@@ -6,7 +6,7 @@ import { SONGS } from './songs.js';
 import { gift, bird, sapling } from './gifts.js';
 const GOLD = TUNE, WARM = TUNEB, ICE = [.8, 1.5, 2.6], ROSE = [2.6, .9, 1.5], t1 = V();
 export class Powers { constructor(S) { this.S = S; this.decoy = null; this.frees = 0; this.path = []; this.ex = []; }
-  finish(id, kind) { const S = this.S, D = SONGS[id]; S.heights.realm?.onPhrase?.(id); if (!D?.end) return; if (kind === 'ride') { S.heights.spin = 1; S.heights.surge = Math.min(420, S.heights.surge + 150); S.lines.ring(S.heights.p, 6, 60, 1.4, GOLD, { face: 1, w: .03 }); S.hand.end(.8); S.har = clamp(S.har + .02); return; } S.hand.end(1.1); S.fx.tune = 1.4; S.bloom = 5; S.har = clamp(S.har + .03); this[id]?.(kind); this.n = (this.n || 0) + 1; if (!(this.seen ||= new Set()).has(id)) { this.seen.add(id); S.toast(D.end, D.d); } S.onPower?.(id); }
+  finish(id, kind) { const S = this.S, D = SONGS[id]; S.heights.realm?.onPhrase?.(id); if (!D?.end) return; if (kind === 'ride') { S.heights.spin = 1; S.heights.surge = Math.min(420, S.heights.surge + 150); S.lines.ring(S.heights.p, 6, 60, 1.4, GOLD, { face: 1, w: .03 }); S.hand.end(.8); S.har = clamp(S.har + .02); return; } S.hand.end(1.1); S.fx.tune = 1.4; S.bloom = 5; S.har = clamp(S.har + .03); this[id]?.(kind); this.n = (this.n || 0) + 1; if (!(this.seen ||= new Set()).has(id)) { this.seen.add(id); S.toast(D.end, D.d); } /* in the beat of the place it is the song of the place, on whatever he plays it */ S.onPower?.(S.rhythm.host || id); }
   // what a single stroke in time brings: gifts.js
   small(I, pend) { if (pend) I.pend = pend; gift(this.S, I); }
   // is he inside the small wood?
