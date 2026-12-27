@@ -31,6 +31,7 @@ Then open http://localhost:8000. It needs WebGL 2. The keys are listed in the me
 | `js/secrets.js` | do not look |
 | `js/cheat.js`, `rec.js` | the Workshop (T) and the performance log (L) |
 | `js/audio.js` | all sound is made while it plays, except one recorded blade |
+| `tools/cumulus.c`, `pack.py` | how the great clouds were made: `gcc -O3 -march=native -ffast-math -fopenmp cumulus.c -o cumulus -lm`, `./cumulus lv 0 8 8 512 .07 0`, `./cumulus hi 4 8 8 256 .60 .388`, `python3 pack.py` |
 
 ## How to look at everything quickly
 
