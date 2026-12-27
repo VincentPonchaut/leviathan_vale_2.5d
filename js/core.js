@@ -13,6 +13,8 @@ export const h2 = (x, y) => { let n = Math.imul(x | 0, 374761393) + Math.imul(y 
 export const vn = (x, y) => { const i = Math.floor(x), j = Math.floor(y); let u = x - i, v = y - j; u = u * u * (3 - 2 * u); v = v * v * (3 - 2 * v); return lerp(lerp(h2(i, j), h2(i + 1, j), u), lerp(h2(i, j + 1), h2(i + 1, j + 1), u), v); };
 export const fbm = (x, y, o = 4) => { let s = 0, a = .5, t = 0; for (let i = 0; i < o; i++) { s += a * vn(x + i * 17.3, y - i * 9.1); t += a; a *= .5; x *= 2.03; y *= 2.03; } return s / t; };
 export const PPU = 20;                       // picture pixels per unit of the world, for ground, plants and figures alike
+// the light of whatever is in tune, and a paler one beside it. The numbers inside change with what he plays (songs.js)
+export const TUNE = [2.7, 1.65, .5], TUNEB = [2.4, 2.1, 1.5];
 export const tick = () => new Promise(r => setTimeout(r, 0));
 const u = v => ({ value: v });
 export const NL = 14;                        // lamps that can shine at once
@@ -26,5 +28,5 @@ export const G = {
   tTile: u(null), tTileN: u(null), tTileH: u(null), tNoise: u(null), tMow: u(null), uUpk: u(0), uTwo: u(new THREE.Vector4()), uMowR: u(new THREE.Vector4(-160, -404, 321, 549)), uHero: u(V()), uSee: u(new THREE.Vector4(0, 0, 0, 0)), uHid: u(0), uSnow: u(0), uOld: u(0), uHalf: u(new THREE.Vector4()), uHigh: u(0), uSkyA: u(V(.60, .80, .98)), uSkyB: u(V(.10, .30, .80)), uCldA: u(V(.52, .62, .86)), uCldB: u(V(1.12, 1.04, .96)), uDay: u(V(1, 1, 1)), uCutA: u(new THREE.Vector4()), uCutB: u(new THREE.Vector4()), uCutK: u(new THREE.Vector4()), uRt: u(V(1, 0, 0)), uUp: u(V(0, 1, 0)), uVS: u(1),
   uHold: u(new THREE.Vector4(0, 0, 0, 0)), uHoldR: u(0), // where time was stopped, and how far the stillness has spread
   uAimO: u(new THREE.Vector4(0, 0, 0, 0)), uAimN: u(V(0, 1, 0)), uAimD: u(V(0, 0, 1)), uAimK: u(new THREE.Vector4(0, 0, 0, 0)), // the line of the blade over the land
-  uSea: u(new THREE.Vector4(-125, 56, 0, 0)), uSeaC: u(V(.016, .205, .47)), uWind: u(new THREE.Vector4(1, .3, 1, 0)), uNight: u(0), tCau: u(null), uWet: u(0), uHi: u(0), uRes: u(new THREE.Vector4(1, 1, 1, 1)),
+  uSea: u(new THREE.Vector4(-125, 56, 0, 0)), uSeaC: u(V(.016, .205, .47)), uTune: u(V(2.4, 1.7, .7)), uWind: u(new THREE.Vector4(1, .3, 1, 0)), uNight: u(0), tCau: u(null), uWet: u(0), uHi: u(0), uRes: u(new THREE.Vector4(1, 1, 1, 1)),
 };

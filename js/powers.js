@@ -1,9 +1,9 @@
 // What a phrase does when it has been played to its end. Each came from somebody who wanted too much of it. He uses it once,
 // and puts it back.
-import { V, G, clamp, lerp, ss, TAU } from './core.js';
+import { V, G, clamp, lerp, ss, TAU, TUNE, TUNEB } from './core.js';
 import { H } from './land.js';
 import { SONGS } from './songs.js';
-const GOLD = [2.7, 1.65, .5], WARM = [2.4, 2.1, 1.5], ICE = [.8, 1.5, 2.6], ROSE = [2.6, .9, 1.5], t1 = V();
+const GOLD = TUNE, WARM = TUNEB, ICE = [.8, 1.5, 2.6], ROSE = [2.6, .9, 1.5], t1 = V();
 export class Powers { constructor(S) { this.S = S; this.decoy = null; this.frees = 0; this.path = []; this.ex = []; }
   finish(id, kind) { const S = this.S, D = SONGS[id]; if (!D?.end) return; if (kind === 'ride') { S.heights.spin = 1; S.heights.surge = Math.min(420, S.heights.surge + 150); S.lines.ring(S.heights.p, 6, 60, 1.4, GOLD, { face: 1, w: .03 }); S.snd.accord?.(.7); S.har = clamp(S.har + .02); return; } S.snd.accord?.(.9, D.root * (D.root < 200 ? 2 : 1)); S.fx.tune = 1.4; S.bloom = 5; S.har = clamp(S.har + .03); this[id]?.(kind); this.n = (this.n || 0) + 1; if (!(this.seen ||= new Set()).has(id)) { this.seen.add(id); S.toast(D.end, D.d); } S.onPower?.(id); }
   // everybody near a place is struck once, and whatever can be struck
