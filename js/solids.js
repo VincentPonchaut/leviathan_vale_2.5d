@@ -65,7 +65,7 @@ void main(){ see(vP,1.);
 #ifdef DEPTH
  o0=vec4(1.);
 #else
- vec3 n0=normalize(vN),n=n0; vec4 t=tile(vL,vU),k=tileN(vL,vU); vec3 al=lin(t.rgb); vec3 dx=dFdx(vP),dy=dFdy(vP); vec2 ux=dFdx(vU),uy=dFdy(vU); vec3 a=cross(dy,n0),b=cross(n0,dx); vec3 tx=a*ux.x+b*uy.x,ty=a*ux.y+b*uy.y; float iv=inversesqrt(max(max(dot(tx,tx),dot(ty,ty)),1e-12)); n=normalize(n0+(tx*k.x+ty*k.y)*iv*.85); 
+ vec3 n0=normalize(vN),n=n0; vec4 t=tile(vL,vU),k=tileN(vL,vU); vec3 al=lin(t.rgb); if(uClf.w>0.&&vL>2.5&&vL<3.5)al=mix(al,uClf.rgb*(.30+dot(al,vec3(.9,.9,.6))),uClf.w); vec3 dx=dFdx(vP),dy=dFdy(vP); vec2 ux=dFdx(vU),uy=dFdy(vU); vec3 a=cross(dy,n0),b=cross(n0,dx); vec3 tx=a*ux.x+b*uy.x,ty=a*ux.y+b*uy.y; float iv=inversesqrt(max(max(dot(tx,tx),dot(ty,ty)),1e-12)); n=normalize(n0+(tx*k.x+ty*k.y)*iv*.85); 
  float ao=vM.x; al*=mix(.80,1.12,texture(tNoise,vP.xz*.03+vP.y*.05).r); float em=k.w;
  float mo=smoothstep(.50,.62,texture(tNoise,(floor(vP.xz*PPU)+floor(vP.y*PPU)*vec2(.83,1.27)+.5)/210.).r*.95+n0.y*.31-.19)*mix(.8,1.,vM.y)*step(.01,vM.y); if(mo>.01){ float v=t.r*.4+.25*texture(tNoise,floor(vP.xz*PPU)/90.).r+.2; al=mix(al,grassC(v,vec3(.012,.085,.060),vec3(.30,.50,.08)),step(.5,mo)); em*=1.-step(.5,mo); }
  #ifdef PIECE

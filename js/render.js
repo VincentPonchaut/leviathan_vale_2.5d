@@ -10,7 +10,7 @@ float opn(vec3 v){ float o=0.; if(uCutA.w>0.)o=smoothstep(.004,-.012,cutE(v,uCut
 vec3 rim(vec3 v,inout float sh){ vec3 c=vec3(0.); for(int i=0;i<2;i++){ vec4 N=i==0?uCutA:uCutB; if(N.w<=0.)continue; float kd=i==0?uCutK.z:uCutK.w,k=i==0?uCutK.x:uCutK.y,e=cutE(v,N,kd); vec3 h=kd<.5?vec3(.6,1.,2.2):kd<1.5?vec3(2.4,1.7,.7):vec3(2.4,.35,1.9); c+=h*k*(exp(-abs(e)*520.)*1.6+exp(-abs(e)*70.)*.16); sh*=1.-.45*min(1.,k)*smoothstep(0.,.004,e)*exp(-e*34.); } return c; }
 `;
 const HEAD = `precision highp float; precision highp int; precision highp sampler2D; precision highp sampler2DArray; precision highp sampler2DShadow; precision highp usampler2D;
-uniform mat4 modelMatrix,viewMatrix,projectionMatrix; uniform vec3 uCam,uTune,uSun,uSunC,uSkyC,uGndC,uHero,uRt,uUp,uAimN,uAimD,uSeaC; uniform vec4 uCutA,uCutB,uCutK,uHalf; uniform vec3 uSkyA,uSkyB,uCldA,uCldB,uDay; uniform vec4 uTwo,uMowR,uFog,uFogH,uShP,uSee,uHold,uAimO,uAimK,uSea,uWind,uRes; uniform float uT,uR,uUpk,uHid,uHigh,uSnow,uOld,uHoldR,uVS,uNight,uHi,uWet; uniform mat4 uSM;
+uniform mat4 modelMatrix,viewMatrix,projectionMatrix; uniform vec3 uCam,uTune,uSun,uSunC,uSkyC,uGndC,uHero,uRt,uUp,uAimN,uAimD,uSeaC; uniform vec4 uCutA,uCutB,uCutK,uHalf; uniform vec3 uSkyA,uSkyB,uCldA,uCldB,uDay; uniform vec4 uClf,uGrd,uTwo,uMowR,uFog,uFogH,uShP,uSee,uHold,uAimO,uAimK,uSea,uWind,uRes; uniform float uMw,uT,uR,uUpk,uHid,uHigh,uSnow,uOld,uHoldR,uVS,uNight,uHi,uWet; uniform mat4 uSM;
 #define PPU ${PPU.toFixed(1)}
 #define sat(x) clamp(x,0.,1.)
 #define SEAZ ${SEAZ.toFixed(1)}
