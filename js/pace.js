@@ -2,8 +2,10 @@
 // what turns out not to help, and does not try again and again what has just failed.
 const STEPS = [1, .86, .73, .61, .51, .42], N = 40, $ = i => document.getElementById(i);
 export class Pace { constructor(S, R, size) { this.S = S; this.R = R; this.size = size; this.last = performance.now(); this.i = 0; this.n = 0; this.acc = 0; this.over = 0; this.vain = 0; this.bad = 0; this.next = 0; this.wait = 8; this.hold = 0; this.ring = new Float32Array(240); this.r = 0; this.cpu = 0; this.t = 0; R.timed = true; }
-  set(i) { this.i = i; this.R.scale = STEPS[i]; this.size(); this.n = this.acc = 0; this.skip = 6; }
-  frame(now) { const S = this.S, d = now - this.last; this.last = now; if (document.hidden) { this.n = this.acc = 0; this.skip = 6; return; } const t = performance.now(); { const n = Math.max(1, Math.round(S.cheat.time)); for (let i = 0; i < n; i++) S.step(Math.min(.05, Math.max(.001, d / 1000))); } const t1 = performance.now();
+  // a picture that gets another size is empty until something is drawn in it. So it gets it at the beginning of the next one and not at the end of
+  // this one: otherwise there is one dark picture every time the size changes, and that is seen as a flicker
+  set(i) { this.i = i; this.R.scale = STEPS[i]; this.due = 1; this.n = this.acc = 0; this.skip = 6; }
+  frame(now) { const S = this.S, d = now - this.last; this.last = now; if (this.due) { this.due = 0; this.size(); } if (document.hidden) { this.n = this.acc = 0; this.skip = 6; return; } const t = performance.now(); S.now = now; { const n = Math.max(1, Math.round(S.cheat.time)); for (let i = 0; i < n; i++) { S.real = Math.max(.001, Math.min(.6, d / 1000)) / n; S.step(Math.min(.05, Math.max(.001, d / 1000))); } } const t1 = performance.now();
     // behind the journal and the menu nobody sees the valley
     this.f = (this.f || 0) + 1; if ((S.menu === 'pausebox' || S.menu === 'journalbox') && this.f % 12) { this.n = this.acc = 0; return; } S.draw(); const t2 = performance.now(); this.cpu += (t2 - t - this.cpu) * .06; S.rec.frame(d, t1 - t, t2 - t1); this.ring[this.r = (this.r + 1) % 240] = d; if (S.opt.fps) this.show(d); if (this.skip > 0) { this.skip--; return; } if ((S.opt.q === 'auto' || S.opt.give !== false) && !this.fixed && d < 200) { this.acc += d; if (++this.n >= N) { const ms = this.acc / this.n; this.n = this.acc = 0; this.judge(ms, now / 1000); } } }
   // a picture that somebody chose himself only gets fewer dots, and never fewer than this

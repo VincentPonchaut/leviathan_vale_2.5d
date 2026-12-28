@@ -43,7 +43,9 @@ void main(){ vec3 C=iA.xyz; float W=iA.w,r0=0.;
  // the image in the water lies on the water: as near as the water is there
  gl_Position.z=(uPl.x*gl_Position.x+uPl.y*gl_Position.y+uPl.z*gl_Position.w)-gl_Position.w*1.5e-6;
  #elif defined(SKY)
- gl_Position.z=gl_Position.w*(1.-2.e-5*(1.-r0/12000.));
+ // how deep each lies goes by its place in the row, from near to far. By their distance alone two of them could come to lie in the same depth, and then the chip
+ // cannot decide which of them is in front, and decides anew in every picture
+ gl_Position.z=gl_Position.w*(1.-3.0e-5*(1.-iB.z));
  #endif
 }`;
 // six tones, for noon; other hours tint them
@@ -78,7 +80,7 @@ const FS = FAR + TONES + `in vec2 vU; in vec3 vP; flat in vec4 vI; flat in vec3 
 export const TOWERS = TONES + `uniform sampler2D tCa,tCb; uniform vec4 uTw[7]; uniform vec2 uTk[7]; uniform float uTn; vec3 towers(vec3 d,vec3 c){ if(uTn<.5||d.y<.004)return c; float az=atan(d.x,d.z),ty=d.y/length(d.xz); for(int i=0;i<7;i++){ vec4 T=uTw[i]; float a0=T.x+uT*(.6+uTk[i].y*.8)*.0006,da=az-a0; da-=6.2831853*floor(da/6.2831853+.5); if(abs(da)>1.)continue; float x=tan(da)*T.y/T.w,y=(uCam.y+ty*T.y/cos(da)-T.z)/T.w; if(abs(x)>.57||y>1.12||y<0.)continue; float v=floor(uTk[i].y*7.99); vec2 uv=(vec2(v,uTk[i].x)*512.+vec2(.5-x/1.16,1.-(y+.02)/1.16)*512.)/vec2(4096.,3584.); vec4 a=textureLod(tCa,uv,1.); if(a.a<.5)continue; vec3 b=pow(textureLod(tCb,uv,1.).rgb,vec3(1.333)); a.rgb=pow(a.rgb,vec3(1.333));
  float A=a0+3.14159265,w=A-(v+.2)*.78539816,cw=cos(w),sw=sin(w); vec3 sn=normalize(uSun+normalize(vec3(sin(A),.2,cos(A)))*.38),s=vec3(sn.x*cw-sn.z*sw,sn.y,sn.z*cw+sn.x*sw),n=max(-s,0.),m=max(s,0.); m*=m; n*=n; float li=a.r*m.x+a.g*n.x+a.b*(m.y+n.y*.3)+b.r*m.z+b.g*n.z; return mix(paint(li*.94+a.b*.12*b.b+(b.b-.86)*.8,.03,vec3(0.),vec3(0.)),c,.10+.5*smoothstep(.10,.0,d.y)); } return c; }\n`;
 function field(scene, list, o = {}) { const g = new THREE.InstancedBufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute([-1, -1, 1, -1, 1, 1, -1, 1], 2)); g.setIndex([0, 1, 2, 0, 2, 3]); const a = new Float32Array(list.length * 4), b = new Float32Array(list.length * 4), F = { list, m: null }; const A = new THREE.InstancedBufferAttribute(a, 4), B = new THREE.InstancedBufferAttribute(b, 4); F.A = A; F.B = B; fill(F, list); g.setAttribute('iA', A); g.setAttribute('iB', B); g.boundingSphere = new THREE.Sphere(V(), 1e6); const defs = {}; if (o.sky) defs.SKY = 1; if (o.mir) defs.MIR = 1; const m = F.m = new THREE.Mesh(g, mat({ vert: VS, frag: FS, uniforms: U, defines: defs, side: THREE.DoubleSide, shadow: false })); m.frustumCulled = false; if (o.mir) m.material.depthWrite = false; m.renderOrder = o.mir ? (o.sky ? 31.5 : 32) : o.sky ? 49 : 30; m.visible = false; scene.add(m); return F; }
-function fill(F, L) { const a = F.A.array, b = F.B.array; let n = 0; for (const q of L) { const o = n++ * 4; a[o] = q.x; a[o + 1] = q.y; a[o + 2] = q.z; a[o + 3] = q.w; b[o] = q.k; b[o + 1] = q.a; b[o + 2] = 0; b[o + 3] = q.s; } F.A.needsUpdate = F.B.needsUpdate = true; if (F.m) F.m.geometry.instanceCount = n; return n; }
+function fill(F, L) { const a = F.A.array, b = F.B.array; let n = 0; for (const q of L) { const o = n++ * 4; a[o] = q.x; a[o + 1] = q.y; a[o + 2] = q.z; a[o + 3] = q.w; b[o] = q.k; b[o + 1] = q.a; b[o + 2] = (n - .5) / L.length; b[o + 3] = q.s; } F.A.needsUpdate = F.B.needsUpdate = true; if (F.m) F.m.geometry.instanceCount = n; return n; }
 const Q = (r, x, y, z, w, k) => ({ x, y, z, w, k, a: r() * TAU, s: r() });
 const near = (a, b) => Math.hypot(a.x, a.z) - Math.hypot(b.x, b.z);
 // round the vale, very far away, behind everything: a few that fill half the sky, others between them, and shreds above
