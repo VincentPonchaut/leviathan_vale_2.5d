@@ -35,6 +35,9 @@ def sustained(p,th=.35,flat=.8,loop=2.4,a0=.9,bite=None,m0=None,F=.16,lv=-15.5,h
         s,g=bite; s=s*(np.abs(y[:,a:z]).max()*g/np.abs(s).max()); L=min(s.shape[1],y.shape[1]); y[:,:L]+=s[:,:L]
     h=int(.004*SR); y[:,:h]*=np.linspace(0,1,h); pk=np.abs(y).max(); y=np.where(np.abs(y)>.8,np.sign(y)*(.8+.18*np.tanh((np.abs(y)-.8)/.18)),y)
     print('   %-34s m %.2f loop %.2f-%.2f match %.2f peak %.2f'%(os.path.basename(p),m,a/SR,z/SR,q,pk)); return dict(y=y,m=round(float(m),2),a=a/SR,z=z/SR)
+def safe(p,*a,**k):
+    try: return sustained(p,*a,**k)
+    except Exception as e: print('   too short:',os.path.basename(p)); return None
 def shot(p,d,th=.12,pk=.75,m0=None,rat=1,lim=1.0):
     x=load(p); 
     if rat!=1: n=int(x.shape[1]/rat); T=np.arange(n)*rat; x=np.stack([np.interp(T,np.arange(x.shape[1]),c) for c in x])
@@ -42,14 +45,22 @@ def shot(p,d,th=.12,pk=.75,m0=None,rat=1,lim=1.0):
 def onset(y):
     x=y[0]; w=int(SR*.006); n=int(min(len(x),SR*.4)/w); E=np.array([np.sqrt((x[i*w:(i+1)*w]**2).mean()) for i in range(n)]); return round(max(0,int((E>=E.max()*.42).argmax())*w/SR-.002),3)
 def lay(name,N,rel=None,st=0,kb=80,dr=0):
-    N=sorted(N,key=lambda q:q['m']); C=2 if st else 1; out=[np.zeros((C,int(.3*SR)))]; out[0][:,int(.1*SR)]=.95; t=.3; T=[]
+    N=sorted([q for q in N if q],key=lambda q:q['m']); C=2 if st else 1; out=[np.zeros((C,int(.3*SR)))]; out[0][:,int(.1*SR)]=.95; t=.3; T=[]
     for q in N:
         y=q['y'] if st else q['y'].mean(0,keepdims=True)*(1.0 if dr or 'a' not in q else 10**(-15.5/20)/np.sqrt((q['y'].mean(0)[int(q['a']*SR):int(q['z']*SR)]**2).mean())); pk=np.abs(y).max(); y=y*min(1,.98/pk); d=y.shape[1]/SR; T.append([round(t,4),round(d,4),0 if dr else q['m'],onset(y)]+([round(q['a'],5),round(q['z'],5)] if 'a' in q else [])); out+= [y,np.zeros((C,int(.12*SR)))]; t+=y.shape[1]/SR+int(.12*SR)/SR
     x=np.concatenate(out,1).astype(np.float32); w=f'/home/claude/work/wv/{name}.wav'; f=f'/home/claude/game/snd/{name}.mp3'; subprocess.run(['ffmpeg','-v','error','-y','-f','f32le','-ac',str(C),'-ar',str(SR),'-i','-',w],input=x.T.tobytes(),check=True); subprocess.run(['ffmpeg','-v','error','-y','-i',w,'-c:a','libmp3lame','-b:a',f'{kb}k','-map_metadata','-1','-id3v2_version','0',f],check=True); print(name,len(N),'notes',round(t,1),'s',os.path.getsize(f)//1000,'KB  on',[q[3] for q in T]); return dict(r=rel,d=dr,n=T)
-G=lambda p:sorted(glob.glob(glob.escape(V)+p)); 
+C=S+'vcsl/'
+G=lambda p:sorted(glob.glob(glob.escape(V)+p)); Y=lambda p,x=None:[q for q in sorted(glob.glob(glob.escape(C)+p.replace('[','[[]') if 0 else C+p,recursive=True)) if not x or re.search(x,q)]
+def pick(L,ms,f):
+    # the notes that are wanted, as far apart as they may be
+    Q=[f(p) for p in L]; Q=[q for q in Q if q]; O=[]
+    for m in ms:
+        n=min(Q,key=lambda q:abs(q['m']-m))
+        if all(n is not o for o in O): O.append(n)
+    return O
 def near(L,m): return min(L,key=lambda q:abs(q['m']-m))
 if __name__=='__main__':
-    J='/home/claude/work/wv/takes.json'; R=json.load(open(J)) if os.path.exists(J) else {}; W=sys.argv[1:] or ['fiddle','vsp','violins','cellos','spic','solo','pizz','cho','horn','brass','timp','bdr','gong','cym']
+    J='/home/claude/work/wv/takes.json'; R=json.load(open(J)) if os.path.exists(J) else {}; W=sys.argv[1:] or ['fiddle','vsp','violins','cellos','spic','solo','pizz','cho','horn','brass','timp','bdr','gong','cym','ocar','flute','clar','oboe','trump','harmo','sax','orgn','orgp','grand','harps','koto','kali','tube','vibes','marim','sn','sng','rim','tight','dbD','dbT','dbK','frame','cong','tomA','tomB','bd','clap','palma','cajA','cajB','hhc','hho','tamb','shak','cowb','anv','ridb','didg','didb']
     for n in W:
         if n=='fiddle': R[n]=lay(n,[sustained(p,.30,.7,2.6,1.1,F=.12) for p in G('Strings/Solo Violin/Arco Vib/*_f.wav')],.09,0,96)
         if n=='vsp': R[n]=lay(n,[shot(p,.55) for p in G('Strings/Solo Violin/spic/*_v2_rr[12].wav')],None,0,96)
@@ -73,5 +84,29 @@ if __name__=='__main__':
         if n=='bdr': R[n]=lay(n,[shot(G('VSCO 1 Percussion/drums/bass/bdrum_fff_1.wav')[0],3.2,m0=0,lim=2.2)],None,1,128,1)
         if n=='gong': R[n]=lay(n,[shot(G('Percussion/gongHit_fff.wav')[0],8,m0=0,th=.05)],None,1,112,1)
         if n=='cym': R[n]=lay(n,[shot(G('*/*/crash*/cymbal-crash1_ff_rr1.wav')[0] if G('*/*/crash*/cymbal-crash1_ff_rr1.wav') else subprocess.run(['find',V,'-name','cymbal-crash1_ff_rr1.wav'],capture_output=True,text=True).stdout.split('\n')[0],4.5,m0=0)],None,1,112,1)
+        nn=lambda p,off:(lambda g:dict(C=0,D=2,E=4,F=5,G=7,A=9,B=11)[g[0]]+('#' in g)+12*(int(g[-1])+1)+off)(re.search(r'[_/]([A-G]#?\d)[_.]',p)[1])
+        def fine(p,q,off):
+            a=nn(p,off); d=((q['m']-a+6)%12)-6; q['m']=round(a+(d if abs(d)<.6 else 0),2); return q
+        su=lambda th=.3,fl=.8,lo=2.0,a0=.8,**k:(lambda p:safe(p,th,fl,lo,a0,**k))
+        if n=='ocar': R[n]=lay(n,[su()(p) for p in Y('Aerophones/Edge-blown Aerophones/Ocarina, Typical/Sustains/SusVib/*.wav')]+[su(lo=1.7,a0=.6)(p) for p in Y('Aerophones/Edge-blown Aerophones/Ocarina, Small/Sustain/*.wav',r'_(D5|F5|G#5|A#5)_')],.09,0,80)
+        if n=='flute': R[n]=lay(n,[su(.25,.7,2.2,.9)(p) for p in G('Woodwinds/Flute/expvib/*_1.wav')],.12,0,88)
+        if n=='clar': R[n]=lay(n,[su(.3,.8,2.0,.8)(p) for p in G('Woodwinds/Clarinet/susLong/*_v2_*.wav')],.10,0,80)
+        if n=='oboe': R[n]=lay(n,[su(.3,.8,1.8,.7,m0=nn(p,12))(p) for p in G('Woodwinds/Oboe/Vib/*_v3_*.wav')],.08,0,80)
+        if n=='trump': R[n]=lay(n,[su(.3,.7,1.7,.7)(p) for p in G('Brass/Trumpet/susvib/*_v2_*.wav')],.09,0,80)
+        if n=='harmo': R[n]=lay(n,[su(.3,.8,1.6,.6)(p) for p in Y('Aerophones/Free Aerophones/Harmonica-Hohner-Special20-C/**/*Vib_*.wav')],.08,0,88)
+        if n=='sax': R[n]=lay(n,[su(.3,.7,1.8,.7)(p) for p in Y('Aerophones/Reed Aerophones/Tenor Saxophone/Vibrato/*.wav')],.09,0,88)
+        if n=='orgn': R[n]=lay(n,[su(.35,.8,2.2,.8,F=.25,m0=nn(p,0))(p) for p in Y('Aerophones/Edge-blown Aerophones/Pipe Organ/Loud/*.wav',r'_(C|F#)\d\.')],.30,1,128)
+        if n=='orgp': R[n]=lay(n,[su(.35,.8,2.2,.8,F=.25)(p) for p in Y('Aerophones/Edge-blown Aerophones/Pipe Organ/Loud Pedal/*.wav',r'_(C|F#)\d\.')],.30,0,80)
+        if n=='grand': R[n]=lay(n,[fine(p,shot(p,3.8,.05),0) for p in Y('Chordophones/Zithers/Grand Piano, Steinway B/Sus/*vl3*.wav',r'_(C|F#)\d_|_(A|D#)[34]_') if not re.search('0_|7_',p)],None,0,96)
+        if n=='harps': R[n]=lay(n,[shot(p,2.2,.05) for p in Y('Chordophones/Zithers/Harpsichord, French/Sustains/*_rr1_*.wav',r'_(C|F#|D|G#|A#)\d_')][::2],None,0,88)
+        if n=='koto': R[n]=lay(n,[fine(p,shot(p,2.6,.05),12) for p in Y('Chordophones/Zithers/Dan Tranh/Normal/*.wav',r'(B|D#|G#)\d_')],None,0,88)
+        if n=='kali': R[n]=lay(n,pick(Y('Idiophones/Plucked Idiophones/Kalimba, Kenya/*.wav',r'_(B2|C#3|D#3|F#3|G#3|B3|C#4|F#4)_')+Y('Idiophones/Plucked Idiophones/Mbira dzaVadzimu Nyamaropa, Zimbabwe, Low B/*.wav',r'_(A4|B4|A2|E2|D#2)_'),range(46,86,3),lambda p:fine(p,shot(p,1.7,.05),12)),None,0,88)
+        if n=='tube': R[n]=lay(n,[fine(p,shot(p,6.0,.05),12) for p in Y('Idiophones/Struck Idiophones/Tubular Bells 1/*.wav',r'_(A#3|C3|D3|F#3|C4|E4)_f')],None,0,80)
+        if n=='vibes': R[n]=lay(n,[fine(p,shot(p,3.0,.05),12) for p in Y('Idiophones/Struck Idiophones/Vibraphone/Soft Mallets/*.wav')],None,0,80)
+        if n=='marim': R[n]=lay(n,[shot(p,1.2,.05) for p in Y('Idiophones/Struck Idiophones/Marimba/**/*med*.wav')],None,0,80)
+        MB='Membranophones/Struck Membranophones/'; ID='Idiophones/Struck Idiophones/'
+        DR=dict(sn=(MB+'Snare Drum, Modern 1/*HitSN_v7*',.42,1.6),sng=(MB+'Snare Drum, Modern 1/*HitSN_v3*',.28,1.1),rim=(MB+'Snare Drum, Modern 2/*Xstick*',.30,1.2),tight=(MB+'Snare Drum, Rope Tension/Hi/*vl4*',.45,1.5),dbD=(MB+'Darbuka/Darbuka_1_hit_vl2*',.8,1.5),dbT=(MB+'Darbuka/Darbuka_2_hit_vl2*',.45,1.4),dbK=(MB+'Darbuka/Darbuka_4_hit_vl2*',.45,1.3),frame=(MB+'Frame Drum/HDrumL_Hit_v3*',1.3,1.4),cong=(MB+'Conga/Conga_HitN_v3*',.7,1.3),tomA=(MB+'Tom 1/Stick/*v4*',.9,1.6),tomB=(MB+'Tom 2/Stick/*v4*',1.1,1.6),bd=(MB+'Bass Drum 1/*v7*',1.4,1.8),clap=(ID+'Claps/Clap_rr[1-4]*',.5,1.3),palma=(ID+'Claps/SoloClap_vl[34]*',.25,1.4),cajA=(ID+'Cajon/Cajon_hit1_fff*',.5,1.5),cajB=(ID+'Cajon/Cajon_hit3_f_*',.35,1.4),hhc=(ID+'Hi-Hat Cymbal/*HitC_v3*',.18,1.1),hho=(ID+'Hi-Hat Cymbal/*HitO_*',.9,1.1),tamb=(ID+'Tambourine 1/*Hit_v2*',.45,1.2),shak=(ID+'Shaker, Small/*',.22,1.1),cowb=(ID+'Cowbells/Cowbell1_Normal_v3*',.45,1.2),anv=(ID+'Anvil/Anvil_Hit[12]_v3*',2.2,1.3),ridb=(ID+'Suspended Cymbal 1/susCymb1_hit_stick_mp1*',1.6,1.1),didb=('Aerophones/Lip Aerophones/Didgeridoo/*Bark1*',.46,1.2))
+        if n in DR: p,d,lim=DR[n]; R[n]=lay(n,[shot(q,d,.08,m0=0,lim=lim) for q in Y(p)[:4]],None,0,80,1)
+        if n=='didg': R[n]=lay(n,[su(.35,.6,3.6,1.2,F=.3)(p) for p in Y('Aerophones/Lip Aerophones/Didgeridoo/*Sus[23]_*.wav')],.25,0,80)
         json.dump(R,open(J,'w'))
     s='// where each note lies in the recordings in snd/, made by takes.py (see licenses/SOUNDS.txt). r: how long it rings on, d: a drum, n: [start, length, pitch, when it is heard, loop from, to]\nexport const TAKES = '+json.dumps(R,separators=(',',':'))+';\n'; open('/home/claude/game/js/takes.js','w').write(s); print(len(s),'bytes of table;',sum(os.path.getsize(f) for f in glob.glob('/home/claude/game/snd/*.mp3'))//1000,'KB of sound')

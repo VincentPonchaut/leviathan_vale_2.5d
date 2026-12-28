@@ -29,8 +29,13 @@ Then open http://localhost:8000. It needs WebGL 2. The keys are listed in the me
 | `js/road_a.js` to `road_d.js` | the five roads: winter, canyon, cliffs and night shore, arena |
 | `js/vista.js`, `bodies.js`, `bodybin.js` | the far country round a road with its sea, and the big bodies put together from pieces |
 | `js/songs.js`, `powers.js`, `gifts.js` | the songs with their beats, the band, what a whole phrase does, and what every single stroke in time does |
-| `js/storms.js` | what comes when the blade has gathered long enough: fifteen of them, one for each instrument |
-| `js/hand.js` | the instrument in his hands: how each of the fifteen plays a long stroke, a quick one, and the beat |
+| `js/more.js`, `tracks2.js`, `gifts2.js` | twenty-three instruments on trial: who they are and how they sound under the blade, what they play (one page each), what a single stroke brings |
+| `js/storms.js`, `storms2.js` | what comes when the blade has gathered long enough and is let go in time: one for each instrument |
+| `js/storms_d.js`, `storms3.js` | the same when it is not in time: a dark one for each |
+| `js/flesh.js`, `large.js` | bodies that are only there for a moment, solid and lit: tubes and slabs; and what is made of them: people, hands, horses, a bull, a bell, a train |
+| `js/cries.js` | an eagle, a herd, a bell, a train, breaking wood, and weight |
+| `js/drums.js` | quick cuts that play a drum, on the beat and on the half of it |
+| `js/hand.js` | the instrument in his hands: how each of them plays a long stroke, a quick one, and the beat |
 | `js/fall.js` | the stroke that runs on from where he lands |
 | `js/pad.js` | the controller: finding it, menus, teaching it the buttons, vibration |
 | `js/yard.js` | the testing ground |
@@ -61,13 +66,15 @@ Whoever has been met once can be met again, from the journal or by standing stil
 
 ## Songs, strokes and the moment they meet
 
-Fifteen songs, each with an instrument, a beat and a light of its own. A stroke in time is played on that instrument (`hand.js`, always with notes of the chord that is sounding), brings something small with it (`gifts.js`), and a whole phrase ends in something large (`powers.js`). An ocarina lies beside the door in the vale, a pan flute on the table in the hall.
+Thirty-eight songs, each with an instrument, a beat and a light of its own. Fifteen belong to the story, twenty-three are on trial (`more.js`): in the row of songs 1, 2 and 3 say whether one stays, and C copies the list. A stroke in time is played on that instrument (`hand.js`, always with notes of the chord that is sounding), brings something small with it (`gifts.js`), and a whole phrase ends in something large (`powers.js`). An ocarina lies beside the door in the vale, a pan flute on the table in the hall.
 
 The steeper the line, the higher the note (`Hand.tilt`, always a note of the chord). A quick cut on the beat of whatever is playing (`Band.hit`) reaches further, strikes harder and is heard softly on his instrument; nothing on the screen says so. `E` and `X` together: he goes up, turning. When time stops, the two lights come in once (`Held.call`), and a tap as they meet is a stroke in tune, with nothing to hold; so is every tap on the beat after it.
 
 ## When the blade has gathered long enough
 
-`Shift` and `X` held call something that belongs to the instrument: a flower as wide as a square, a tree, a flock, a harp in the sky, whales, a carousel, a house of mirrors, a hammer, falling stars, silence, a whole orchestra, a firestorm, a whirlwind, a dome of light, a sword. All of them are made of twelve kinds of one surface (`Veils` in `storms.js`: one shader, eighteen of them at once at most, one draw call each), with sparks, lines and light from the rest of the game.
+`Shift` and `X` held call something that belongs to the instrument: a tree whose roots go looking for everybody, an eagle fifty metres wide, a hammer, two hands of stone, a train, a herd, a clock that falls over. They are made of twelve kinds of one surface (`Veils` in `storms.js`: one shader, eighteen of them at once at most, one draw call each) and of bodies that are built anew in every picture (`Flesh`: one list of corners, one draw call, sun and shadows as for everything else). `slam` is what they have in common: the ground gives way, slabs stand up, pieces fly and roll, dust runs outwards, and for a moment nobody moves.
+
+Let go at the wrong moment, the same instrument answers in the dark: larger, faster, and it does not care whom it hits. It is paid for with `Chaos.mad`, from 0 to 1. Nothing is taken away any more. Instead there is a second clock for everything musical (`Clock` in `songs.js`, `S.mt`): the more he has taken, the more it limps, for the band, the lights and the beat he has to meet alike, so the two never come apart. Beats move to where nobody expects them (`Rhythm.beats`), single notes come out wrong (`Desk.now`), the band is played from a tape that does not run evenly, somebody else begins to play underneath (`Band.eerie`), and the day goes grey, the sky first. Strokes in tune take it back (`Chaos.soothe`).
 
 Every place keeps its own music (`Rhythm.host`, or the score of the road), and whatever he plays joins in on its beat with its own voice, its own pattern of beats (`Rhythm.as`) and its own power. `E` in the row of songs (`Rhythm.ov`, kept for each place) lets a place play his song instead. The old bell lies under every instrument (`Hand.bell`), a little more of it on the backs of the great ones; the menu says how much.
 
@@ -87,4 +94,4 @@ Everything works with it, the menus too. The buttons are written in the menu und
 
 ## Thanks
 
-Giants, places, words and sound come from the first Leviathan Vale. Sword sound: "Sword slash and swing" by DavidDumaisAudio, from Pixabay. The violin, strings, horns, brass and drums in `snd/` are cut from VSCO 2 Community Edition by Versilian Studios (CC0); the choir and the solo cello from Sonatina Symphonic Orchestra by Mattias Westlund and Peter Eastman (CC Sampling Plus 1.0). Details in `licenses/SOUNDS.txt`. The light on the sea bed goes back to "Atoll: Outer reef" by Gianfranco Barone and "Abyssal Garden" by Maksymilian Dendura (MIT, see `licenses/`). Lighter versions of the giants were made with [meshoptimizer](https://github.com/zeux/meshoptimizer).
+Giants, places, words and sound come from the first Leviathan Vale. Sword sound: "Sword slash and swing" by DavidDumaisAudio, from Pixabay. The violin, strings, horns, brass and drums in `snd/` are cut from VSCO 2 Community Edition by Versilian Studios (CC0); flutes, reeds, saxophone, piano, organ, harpsichord, zither, kalimba, bells and most drums from the Versilian Community Sample Library (CC0) and, for some of the winds, VSCO 2 again; the choir and the solo cello from Sonatina Symphonic Orchestra by Mattias Westlund and Peter Eastman (CC Sampling Plus 1.0). Details in `licenses/SOUNDS.txt`. The light on the sea bed goes back to "Atoll: Outer reef" by Gianfranco Barone and "Abyssal Garden" by Maksymilian Dendura (MIT, see `licenses/`). Lighter versions of the giants were made with [meshoptimizer](https://github.com/zeux/meshoptimizer).

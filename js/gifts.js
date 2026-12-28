@@ -3,16 +3,17 @@
 // I: the stroke (O from where, D which way, X across, L how far). None of it solves a riddle for him: it touches the dark and what grows, not the marks
 import { V, clamp, lerp, TAU, TUNE, TUNEB } from './core.js';
 import { H } from './land.js';
-const PALE = [2.6, 2.6, 2.5];
+import { GIFT2 } from './gifts2.js';
+export const PALE = [2.6, 2.6, 2.5];
 // a point on the ground, s ahead and u to the side
-const at = (S, I, s, u = 0, up = 0) => { const x = I.O.x + I.D.x * s + I.D.z * u, z = I.O.z + I.D.z * s - I.D.x * u, g = H(x, z), y = S.hero.mode === 'dive' || Math.abs(g - I.O.y) > 7 ? I.O.y - .9 : g; return V(x, y + up, z); };
-const flat = I => { const D = V(I.D.x, 0, I.D.z); if (D.lengthSq() < .01) D.set(0, 0, 1); D.normalize(); return { O: I.O.clone(), D, X: V(D.z, 0, -D.x), L: I.L }; };
+export const at = (S, I, s, u = 0, up = 0) => { const x = I.O.x + I.D.x * s + I.D.z * u, z = I.O.z + I.D.z * s - I.D.x * u, g = H(x, z), y = S.hero.mode === 'dive' || Math.abs(g - I.O.y) > 7 ? I.O.y - .9 : g; return V(x, y + up, z); };
+export const flat = I => { const D = V(I.D.x, 0, I.D.z); if (D.lengthSq() < .01) D.set(0, 0, 1); D.normalize(); return { O: I.O.clone(), D, X: V(D.z, 0, -D.x), L: I.L }; };
 // only what is dark, once each
-const near = (S, p, r, f, seen) => { for (const q of [...S.swarm.r]) if (!q.dead && !seen?.has(q) && Math.hypot(q.p.x - p.x, (q.p.y - p.y) * .5, q.p.z - p.z) < r + (q.k || 1) * .4) { seen?.add(q); f(q); } };
-const strike = (S, q, D) => S.swarm.hit(q, { kd: 2, long: 1, storm: 1, power: 1, N: V(0, 1, 0), O: q.p.clone(), D, X: V(D.z, 0, -D.x), r: 3, all: 1, w0: 2, w1: .5, L: 3, ang: 0 });
-const still = (q, t) => { if (q.boss) return; if (q.kind === 'husk') { q.st = 'stun'; q.t = Math.max(q.t || 0, t); } else if (q.st !== 'asleep') { q.st = 'far'; q.t = t; } q.v.set(0, 0, 0); };
+export const near = (S, p, r, f, seen) => { for (const q of [...S.swarm.r]) if (!q.dead && !seen?.has(q) && Math.hypot(q.p.x - p.x, (q.p.y - p.y) * .5, q.p.z - p.z) < r + (q.k || 1) * .4) { seen?.add(q); f(q); } };
+export const strike = (S, q, D) => S.swarm.hit(q, { kd: 2, long: 1, storm: 1, power: 1, N: V(0, 1, 0), O: q.p.clone(), D, X: V(D.z, 0, -D.x), r: 3, all: 1, w0: 2, w1: .5, L: 3, ang: 0 });
+export const still = (q, t) => { if (q.boss) return; if (q.kind === 'husk') { q.st = 'stun'; q.t = Math.max(q.t || 0, t); } else if (q.st !== 'asleep') { q.st = 'far'; q.t = t; } q.v.set(0, 0, 0); };
 // the same stroke again somewhere else. What the first has marked is left alone
-const again = (S, I, J, c) => { const B = S.blade, m = I.pend?.done, done = new Set(m ? [...m].filter(x => B.targets.includes(x)) : B.targets); const K = { ...I, ...J, kd: 2, long: 1, storm: 1 }; B.beam(K, c); B.pend.push({ I: K, f: 0, done, t: 0, v: 190 }); };
+export const again = (S, I, J, c) => { const B = S.blade, m = I.pend?.done, done = new Set(m ? [...m].filter(x => B.targets.includes(x)) : B.targets); const K = { ...I, ...J, kd: 2, long: 1, storm: 1 }; B.beam(K, c); B.pend.push({ I: K, f: 0, done, t: 0, v: 190 }); };
 // a tree made of light, k: how much of it there is
 export const sapling = (S, p, k, h, c, seed, al = 1) => { const y = h * k; S.lines.line(p, V(p.x, p.y + y, p.z), .09 * h, c, al * 1.2, 1, .25); for (let i = 0; i < 8; i++) { const u = .30 + .085 * i, a = seed + i * 2.4, l = h * .46 * (1 - u * .55) * clamp(k * 1.6 - u); if (l <= 0) continue; const b = V(p.x, p.y + y * u, p.z), e = V(b.x + Math.cos(a) * l, b.y + l * .75, b.z + Math.sin(a) * l); S.lines.line(b, e, .045 * h, c, al, 1); S.bits.light(e.x, e.y, e.z, .36 * h * k, i & 1 ? TUNEB : c, al, 3); if (i & 1) S.bits.light(e.x, e.y, e.z, .10 * h * k, PALE, al, 1); } S.bits.light(p.x, p.y + y, p.z, .4 * h * k, c, al, 3); };
 const GIFT = {
@@ -47,5 +48,5 @@ const GIFT = {
   oca(S, I, P) { const J = flat(I), L = []; for (let i = 0; i < 8; i++) L.push([4 + i * 3.1, (i & 1 ? 1 : -1) * (.9 + .9 * Math.random()), 2.6 + 1.5 * Math.random(), Math.random() * 6]); const seen = new Set(); P.ex.push({ t: 0, T: 2.7, f: k => { L.forEach(([s, u, h, sd], i) => { const t = k * 2.7 - i * .05; if (t < 0) return; const p = at(S, J, s, u), g = 1 - (1 - clamp(t / .4)) ** 3, al = k > .8 ? (1 - k) * 5 : 1; sapling(S, p, g, h, TUNE, sd, al); near(S, p, 2.7, q => { still(q, .5); if (!seen.has(q)) { seen.add(q); strike(S, q, J.D); } }); }); }, end: () => { for (const [s, u] of L) S.chaos.petals(at(S, J, s, u, 1), 5, 2, 3); } }); if (S.hero.mode !== 'dive') { const m = at(S, J, 12); S.terrain.bloom(m.x, m.z, 5); } } };
 // a bird of light seen from above: f which way, w how wide, b how far the wings are down
 export function bird(S, p, f, w, b, al, c = TUNE) { const x = V(f.z, 0, -f.x), y = b * w * .45; for (const s of [-1, 1]) { const m = V().copy(p).addScaledVector(x, s * w * .5).addScaledVector(f, w * .10); m.y += y * .5 + w * .10; const e = V().copy(p).addScaledVector(x, s * w).addScaledVector(f, -w * .22); e.y += y; S.lines.line(p, m, w * .085, c, al, 0, .5); S.lines.line(m, e, w * .06, c, al, 1, .5); if (w > 6) { S.strokes.put(p, m, .9, c, al, 1, 0, .5, .2, 1); S.strokes.put(m, e, .8, c, al, 1, 0, .5, .3, 2); } for (let i = 0; i < 6; i++) { const a = V().lerpVectors(m, e, i / 6), t = V().copy(a).addScaledVector(f, -w * (.40 - .035 * i)).addScaledVector(x, s * w * .06); S.lines.line(a, t, w * .042, TUNEB, al, 1, .2); } } const n = V().copy(p).addScaledVector(f, w * .42), t = V().copy(p).addScaledVector(f, -w * .42); S.lines.line(t, n, w * .08, c, al, 2); S.bits.light(p.x, p.y, p.z, w * .8, c, al * .7, 3); }
-export function gift(S, I) { const P = S.powers, id = S.rhythm.id, f = GIFT[id]; if (!f || S.rt - (P.gt || -9) < .45 || S.lock) return; P.gt = S.rt; f(S, I, P); }
+export function gift(S, I) { const P = S.powers, id = S.rhythm.id, f = GIFT[id] || GIFT2[id]; if (!f || S.rt - (P.gt || -9) < .45 || S.lock) return; P.gt = S.rt; f(S, I, P); }
 

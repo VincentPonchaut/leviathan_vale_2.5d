@@ -5,6 +5,8 @@ Cut, evened out, looped and packed into MP3 by tools/takes.py. js/takes.js says 
 | Files | From | Licence |
 | --- | --- | --- |
 | fiddle, vsp, violins, cellos, spic, pizz, horn, brass, timp, bdr, gong, cym | [Versilian Studios Chamber Orchestra 2: Community Edition](https://github.com/sgossner/VSCO-2-CE), recorded by Sam Gossner and Simon Dalzell, samples cut by Elan Hickler / Soundemote | [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/) |
+| flute, clar, oboe, trump | the same library, VSCO 2 Community Edition | [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/) |
+| ocar, harmo, sax, orgn, orgp, grand, harps, koto (a dan tranh from Vietnam), kali, tube, vibes, marim, didg, didb, and the drums sn, sng, rim, tight, dbD, dbT, dbK, frame, cong, tomA, tomB, bd, clap, palma, cajA, cajB, hhc, hho, tamb, shak, anv, ridb | [Versilian Community Sample Library](https://github.com/sgossner/VCSL) by Versilian Studios and contributors | [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/) |
 | cho, solo | [Sonatina Symphonic Orchestra](https://github.com/peastman/sso) by Mattias Westlund, developed further by Peter Eastman | [CC Sampling Plus 1.0](https://creativecommons.org/licenses/sampling+/1.0/) |
 
 What Sampling Plus means for `cho` (the choir) and `solo` (the solo cello): they may be used in a new work such as this game, commercial or not, with
