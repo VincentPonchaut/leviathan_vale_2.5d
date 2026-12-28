@@ -4,7 +4,7 @@
 import { V, TUNE, TUNEB, clamp } from './core.js';
 import { SONGS } from './songs.js';
 // what is struck on the one, on the snare, and between them
-const WHICH = { snare: [3, 0, 1], stomp: [0, 2, 1], taiko: [0, 3, 1], darb: [0, 1, 2], heart: [0, 1, 1], chip: [0, 1, 2] };
+const WHICH = { snare: [3, 0, 1], stomp: [0, 2, 1], taiko: [0, 3, 1], darb: [0, 1, 2], heart: [0, 1, 1], chip: [0, 1, 2], vinyl: [3, 0, 1] };
 export const isDrum = S => !!SONGS[S.rhythm.id]?.tap;
 // the grid he plays on. Where it is quiet it begins with his first stroke
 export class Drum { constructor(S) { this.S = S; this.n = 0; this.last = -9; this.t = -9; this.k = 0; this.v0 = null; }

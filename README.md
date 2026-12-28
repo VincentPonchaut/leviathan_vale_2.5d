@@ -29,7 +29,7 @@ Then open http://localhost:8000. It needs WebGL 2. The keys are listed in the me
 | `js/road_a.js` to `road_d.js` | the five roads: winter, canyon, cliffs and night shore, arena |
 | `js/vista.js`, `bodies.js`, `bodybin.js` | the far country round a road with its sea, and the big bodies put together from pieces |
 | `js/songs.js`, `powers.js`, `gifts.js` | the songs with their beats, the band, what a whole phrase does, and what every single stroke in time does |
-| `js/more.js`, `tracks2.js`, `gifts2.js` | twenty-three instruments on trial: who they are and how they sound under the blade, what they play (one page each), what a single stroke brings |
+| `js/more.js`, `tracks2.js`, `gifts2.js` | twenty-eight instruments on trial: who they are and how they sound under the blade, what they play (one page each), what a single stroke brings |
 | `js/storms.js`, `storms2.js` | what comes when the blade has gathered long enough and is let go in time: one for each instrument |
 | `js/storms_d.js`, `storms3.js` | the same when it is not in time: a dark one for each |
 | `js/flesh.js`, `large.js` | bodies that are only there for a moment, solid and lit: tubes and slabs; and what is made of them: people, hands, horses, a bull, a bell, a train |
@@ -66,7 +66,7 @@ Whoever has been met once can be met again, from the journal or by standing stil
 
 ## Songs, strokes and the moment they meet
 
-Thirty-eight songs, each with an instrument, a beat and a light of its own. Fifteen belong to the story, twenty-three are on trial (`more.js`): in the row of songs 1, 2 and 3 say whether one stays, and C copies the list. A stroke in time is played on that instrument (`hand.js`, always with notes of the chord that is sounding), brings something small with it (`gifts.js`), and a whole phrase ends in something large (`powers.js`). An ocarina lies beside the door in the vale, a pan flute on the table in the hall.
+Forty-three songs, each with an instrument, a beat and a light of its own. Fifteen belong to the story, twenty-eight are on trial (`more.js`): in the row of songs 1, 2 and 3 say whether one stays, and C copies the list. A stroke in time is played on that instrument (`hand.js`, always with notes of the chord that is sounding), brings something small with it (`gifts.js`), and a whole phrase ends in something large (`powers.js`). An ocarina lies beside the door in the vale, a pan flute on the table in the hall.
 
 The steeper the line, the higher the note (`Hand.tilt`, always a note of the chord). A quick cut on the beat of whatever is playing (`Band.hit`) reaches further, strikes harder and is heard softly on his instrument; nothing on the screen says so. `E` and `X` together: he goes up, turning. When time stops, the two lights come in once (`Held.call`), and a tap as they meet is a stroke in tune, with nothing to hold; so is every tap on the beat after it.
 
