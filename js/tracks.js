@@ -22,7 +22,9 @@ export class Desk { constructor(s, out, g = 1) { this.s = s; this.to = out; cons
   p(w, n, m, t, d, g, o) { if (this.q) { this.q.push([w, n, m, t, d, g, o]); return null; } return this.now(w, n, m, t, d, g, o); }
   // bad: whether this is the band, and it has begun to go wrong: somebody comes in on another note, somebody not at all, and all of them sink
   now(w, n, m, t, d, g, o) { const k = this.bad && this.s.mad || 0; if (k > .12) { if (Math.random() < .09 * k) return null; if (m > 20) { m -= 1.5 * k * k; if (Math.random() < .40 * (k - .1)) m += [-1, 1, -1, 6, -2][Math.random() * 5 | 0]; if (Math.random() < .22 * k) o = { ...o, fall: (o?.fall || 0) + 1 + 2 * k }; d *= 1 + .5 * k; } else m -= 2.5 * k * k; } return play(this.c, this.ch[w], n, m, t, d, g, o); }
-  mute() { for (const k in this.ch) { const g = this.ch[k].gain, t = this.c.currentTime; g.cancelScheduledValues?.(t); g.setTargetAtTime(0, t, .5); } } }
+  // he is not needed any more: he plays the last note to its end, and then the whole desk is taken away, or every piece that was ever played would go on
+  // being worked out in silence
+  mute() { setTimeout(() => { try { this.out.disconnect(); this.wet.disconnect(); this.hl?.disconnect(); for (const k in this.ch) this.ch[k].disconnect(); } catch { } }, 4000); for (const k in this.ch) { const g = this.ch[k].gain, t = this.c.currentTime; g.cancelScheduledValues?.(t); g.setTargetAtTime(0, t, .5); } } }
 const vel = () => .92 + .16 * Math.random(), late = k => Math.random() * k;
 // ---------------------------------------------------------------- strings, for whoever is missing
 const WC = chords('D2 D3 A3 D4 F4 | C2 C3 A3 D4 F4 | Bb1 Bb2 F3 D4 F4 | A1 A2 F3 C4 F4 | G1 G2 G3 D4 Bb4 | F1 F2 A3 D4 A4 | Eb2 Eb3 Bb3 Eb4 G4 | A1 A2 A3 C#4 G4 | D2 D3 A3 D4 F4 | E2 E3 G3 C4 G4 | F2 F3 A3 C4 A4 | Bb1 Bb2 F3 D4 Bb4 | G1 G2 Bb3 D4 G4 | A1 A2 A3 C#4 E4 | D2 D3 A3 D4 F4 | A1 A2 E3 C#4 A4'),
